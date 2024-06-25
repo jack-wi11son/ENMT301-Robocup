@@ -3,6 +3,9 @@
 #include <Servo.h>
 
 
+Servo leftMotor, rightMotor;
+
+
 /* Check whether the speed value to be written is within the maximum
  *  and minimum speed caps. Act accordingly.
  *
@@ -30,6 +33,15 @@ void set_motor(Servo motor, uint16_t speed) {
 
   motor.writeMicroseconds(speed);
 
+}
+
+
+/*Moves the robot forwards  
+* takes values 1 - 10 to determine how fast forward
+*/
+void MoveForward(uint8_t speed) {
+  set_motor(leftMotor, 1500 + (450*speed/10));
+  set_motor(rightMotor, 1500 + (450*speed/10));
 }
 
 

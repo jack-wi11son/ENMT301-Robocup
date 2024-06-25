@@ -12,8 +12,9 @@
 #define MAX_SPEED_CAP 1950           //Set the maximum speed value that can be written to the motors
 
 
-void check_speed_limits(/*parameters*/);
-void set_motor(/*parameters*/);
+uint16_t check_speed_limits(uint16_t speed);
+void set_motor(Servo motor, uint16_t speed);
+void MoveForward(uint8_t speed)
 
 
 #endif /* MOTORS_H_ */
