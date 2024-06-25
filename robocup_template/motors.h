@@ -6,10 +6,11 @@
 #define MOTORS_H_
 
 // SET THIS TO REAL VALUES
-#define LEFT_MOTOR_ADDRESS 1      //Pin corresponding to the left dc motor
+#define LEFT_MOTOR_ADDRESS 0      //Pin corresponding to the left dc motor
 #define RIGHT_MOTOR_ADDRESS 1     //Pin corresponding to the right dc motor
-#define MIN_SPEED_CAP 1           //Set the minimum speed value that can be written to the motors
-#define MAX_SPEED_CAP 1           //Set the maximum speed value that can be written to the motors
+#define MIN_SPEED_CAP 1050           //Set the minimum speed value that can be written to the motors
+#define MAX_SPEED_CAP 1950           //Set the maximum speed value that can be written to the motors
+
 
 void check_speed_limits(/*parameters*/);
 void set_motor(/*parameters*/);

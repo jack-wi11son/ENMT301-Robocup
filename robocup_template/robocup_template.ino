@@ -67,8 +67,6 @@
 // Serial deffinitions
 #define BAUD_RATE 9600
 
-Servo right_motor;
-Servo left_motor;
 
 
 //**********************************************************************************
@@ -118,6 +116,7 @@ void setup() {
   robot_init();
   task_init();
   Wire.begin();
+  motorInit()
 }
 
 //**********************************************************************************
@@ -186,6 +185,7 @@ void task_init() {
 //**********************************************************************************
 void loop() {
   
-  taskManager.execute();    //execute the scheduler
-  Serial.println("Another scheduler execution cycle has oocured \n");
+  //taskManager.execute();    //execute the scheduler
+  //Serial.println("Another scheduler execution cycle has oocured \n");
+
 }
