@@ -12,9 +12,16 @@
 // Local definitions
 //#define 
 
+/*
+* for encoder interrupts
+*/
+attachInterrupt(digitalPinToInterrupt(2), doEncoder1A, CHANGE);  //Set up an interrupt for each encoder
+attachInterrupt(digitalPinToInterrupt(4), doEncoder2A, CHANGE);
+
 // Read ultrasonic value
 void read_ultrasonic(/* Parameters */){
   Serial.println("Ultrasonic value \n");
+
 }
 
 // Read infrared value
@@ -30,5 +37,9 @@ void read_colour(/* Parameters */){
 // Pass in data and average the lot
 void sensor_average(/* Parameters */){
   Serial.println("Averaging the sensors \n");
+}
+
+void leftMotorEncoder(void) {
+
 }
 

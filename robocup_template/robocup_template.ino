@@ -63,6 +63,11 @@
 
 // Pin deffinitions
 #define IO_POWER  49
+#define encoder1PinA 2
+#define encoder1PinB 3
+#define encoder2PinA 4
+#define encoder2PinB 5
+
 
 // Serial deffinitions
 #define BAUD_RATE 9600
@@ -128,6 +133,12 @@ void pin_init(){
 
     pinMode(IO_POWER, OUTPUT);              //Pin 49 is used to enable IO power
     digitalWrite(IO_POWER, 1);              //Enable IO power on main CPU board
+
+    pinMode(encoder1PinA, INPUT);       //Set encoder pins as inputs
+    pinMode(encoder1PinB, INPUT); 
+    pinMode(encoder2PinA, INPUT); 
+    pinMode(encoder2PinB, INPUT); 
+
 }
 
 //**********************************************************************************

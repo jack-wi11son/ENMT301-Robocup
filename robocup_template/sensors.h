@@ -16,4 +16,7 @@ void read_colour(/* Parameters */);
 // Pass in data and average the lot
 void sensor_average(/* Parameters */);
 
+
+void leftMotorEncoder(void);
+
 #endif /* SENSORS_H_ */
