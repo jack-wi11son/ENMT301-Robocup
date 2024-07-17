@@ -23,6 +23,7 @@
 #include "sensors.h"
 #include "weight_collection.h"
 #include "return_to_base.h" 
+#include "finite_state_machine.h"
 
 //**********************************************************************************
 // Local Definitions
@@ -43,6 +44,9 @@
 #define CHECK_WATCHDOG_TASK_PERIOD          40
 #define VICTORY_DANCE_TASK_PERIOD           40
 
+#define PRINT_TOF_SERIAL_TASK_PERIOD        40
+
+
 
 
 
@@ -60,6 +64,8 @@
 #define UNLOAD_WEIGHTS_TASK_NUM_EXECUTE    -1
 #define CHECK_WATCHDOG_TASK_NUM_EXECUTE    -1
 #define VICTORY_DANCE_TASK_NUM_EXECUTE     -1
+
+#define PRINT_TOF_SERIAL_NUM_EXECUTE       -1
 
 // Pin deffinitions
 #define IO_POWER  49
@@ -86,9 +92,10 @@ Task tRead_ultrasonic(US_READ_TASK_PERIOD,       US_READ_TASK_NUM_EXECUTE,      
 Task tRead_infrared(IR_READ_TASK_PERIOD,         IR_READ_TASK_NUM_EXECUTE,        &read_infrared);
 Task tRead_colour(COLOUR_READ_TASK_PERIOD,       COLOUR_READ_TASK_NUM_EXECUTE,    &read_colour);
 Task tSensor_average(SENSOR_AVERAGE_PERIOD,      SENSOR_AVERAGE_NUM_EXECUTE,      &sensor_average);
+Task tPrintTofserial(PRINT_TOF_SERIAL_TASK_PERIOD, PRINT_TOF_SERIAL_NUM_EXECUTE,  &PrintTofSerial);
 
 // Task to set the motor speeds and direction
-Task tSet_motor(SET_MOTOR_TASK_PERIOD,           SET_MOTOR_TASK_NUM_EXECUTE,      &set_motor);
+
 
 // Tasks to scan for weights and collection upon detection
 Task tWeight_scan(WEIGHT_SCAN_TASK_PERIOD,       WEIGHT_SCAN_TASK_NUM_EXECUTE,    &weight_scan);
@@ -102,6 +109,8 @@ Task tUnload_weights(UNLOAD_WEIGHTS_TASK_PERIOD, UNLOAD_WEIGHTS_TASK_NUM_EXECUTE
 // Tasks to check the 'watchdog' timer (These will need to be added in)
 //Task tCheck_watchdog(CHECK_WATCHDOG_TASK_PERIOD, CHECK_WATCHDOG_TASK_NUM_EXECUTE, &check_watchdog);
 //Task tVictory_dance(VICTORY_DANCE_TASK_PERIOD,   VICTORY_DANCE_TASK_NUM_EXECUTE,  &victory_dance);
+
+Task tmovetillwall(40, -1, &moveforwardtillwall);
 
 Scheduler taskManager;
 
@@ -121,6 +130,10 @@ void setup() {
   robot_init();
   task_init();
   Wire.begin();
+
+  TofSensorInit();
+
+  MoveForward(5);
 }
 
 //**********************************************************************************
@@ -157,33 +170,37 @@ void task_init() {
   taskManager.init();     
  
   // Add tasks to the scheduler
-  taskManager.addTask(tRead_ultrasonic);   //reading ultrasonic 
-  taskManager.addTask(tRead_infrared);
-  taskManager.addTask(tRead_colour);
-  taskManager.addTask(tSensor_average);
-  taskManager.addTask(tSet_motor); 
-  taskManager.addTask(tWeight_scan);
-  taskManager.addTask(tCollect_weight);
-  taskManager.addTask(tReturn_to_base);
-  taskManager.addTask(tDetect_base);
-  taskManager.addTask(tUnload_weights);
-
+  // taskManager.addTask(tRead_ultrasonic);   //reading ultrasonic 
+  // taskManager.addTask(tRead_infrared);
+  // taskManager.addTask(tRead_colour);
+  // taskManager.addTask(tSensor_average);
+  // taskManager.addTask(tSet_motor); 
+  // taskManager.addTask(tWeight_scan);
+  // taskManager.addTask(tCollect_weight);
+  // taskManager.addTask(tReturn_to_base);
+  // taskManager.addTask(tDetect_base);
+  // taskManager.addTask(tUnload_weights);
   //taskManager.addTask(tCheck_watchdog);
-  //taskManager.addTask(tVictory_dance);      
+  //taskManager.addTask(tVictory_dance);  
+  taskManager.addTask(tPrintTofserial);
+  taskManager.addTask(tmovetillwall);
+
 
   //enable the tasks
-  tRead_ultrasonic.enable();
-  tRead_infrared.enable();
-  tRead_colour.enable();
-  tSensor_average.enable();
-  tSet_motor.enable();
-  tWeight_scan.enable();
-  tCollect_weight.enable();
-  tReturn_to_base.enable();
-  tDetect_base.enable();
-  tUnload_weights.enable();
+  // tRead_ultrasonic.enable();
+  // tRead_infrared.enable();
+  // tRead_colour.enable();
+  // tSensor_average.enable();
+  // tSet_motor.enable();
+  // tWeight_scan.enable();
+  // tCollect_weight.enable();
+  // tReturn_to_base.enable();
+  // tDetect_base.enable();
+  // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
+ tPrintTofserial.enable();
+ tmovetillwall.enable();
 
  Serial.println("Tasks have been initialised \n");
 }
@@ -197,5 +214,6 @@ void loop() {
   
   //taskManager.execute();    //execute the scheduler
   //Serial.println("Another scheduler execution cycle has oocured \n");
+
 
 }

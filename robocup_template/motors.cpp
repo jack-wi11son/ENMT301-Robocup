@@ -4,6 +4,8 @@
 
 
 Servo leftMotor, rightMotor;
+leftMotor.attach(LEFT_MOTOR_ADDRESS);
+rightMotor.attach(RIGHT_MOTOR_ADDRESS);
 
 
 /* Check whether the speed value to be written is within the maximum
@@ -12,9 +14,9 @@ Servo leftMotor, rightMotor;
  */
 uint16_t check_speed_limits(uint16_t speed) {
   Serial.println("Check the motor speed limit \n");
-  if speed > MAX_SPEED_CAP {
+  if (speed > MAX_SPEED_CAP ){
     speed = MAX_SPEED_CAP;
-  } else if speed < MIN_SPEED_CAP {
+  } else if (speed < MIN_SPEED_CAP) {
     speed = MIN_SPEED_CAP;
   }
   return speed;
@@ -29,7 +31,7 @@ void set_motor(Servo motor, uint16_t speed) {
 
   Serial.println("Change the motor speed \n");
   
-  speed = check_speed_limits(speed);
+  //speed = check_speed_limits(speed);
 
   motor.writeMicroseconds(speed);
 

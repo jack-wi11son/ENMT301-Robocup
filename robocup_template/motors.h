@@ -5,6 +5,9 @@
 #ifndef MOTORS_H_
 #define MOTORS_H_
 
+#include "stdint.h"
+#include <Servo.h>
+
 // SET THIS TO REAL VALUES
 #define LEFT_MOTOR_ADDRESS 0      //Pin corresponding to the left dc motor
 #define RIGHT_MOTOR_ADDRESS 1     //Pin corresponding to the right dc motor
@@ -13,8 +16,10 @@
 
 
 uint16_t check_speed_limits(uint16_t speed);
+
 void set_motor(Servo motor, uint16_t speed);
-void MoveForward(uint8_t speed)
+
+void MoveForward(uint8_t speed);
 
 
 #endif /* MOTORS_H_ */

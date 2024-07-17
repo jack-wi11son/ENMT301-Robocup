@@ -16,7 +16,12 @@ void read_colour(/* Parameters */);
 // Pass in data and average the lot
 void sensor_average(/* Parameters */);
 
+//Init and starts tof senors
+void TofSensorInit(void);
 
-void leftMotorEncoder(void);
+//prints tof readings to serial
+void PrintTofSerial(void);
+
+int TofcentreValue (void);
 
 #endif /* SENSORS_H_ */
