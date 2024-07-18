@@ -11,12 +11,12 @@
 #include "sensors.h"
 #include "motors.h"
 
-void moveforwardtillwall (void) {
-  if (TofcentreValue() > 300 ) {
-    MoveForward(5);
-  } else {
-    MoveForward(0);
-  }
-}
+// void moveforwardtillwall (void) {
+//   if (TofcentreValue() > 300 ) {
+//     MoveForward(5);
+//   } else {
+//     MoveForward(0);
+//   }
+// }
 
 

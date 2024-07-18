@@ -6,12 +6,14 @@
  // the sensors.
 
 
-#include "sensors.h"
+
 #include "Arduino.h"
 
 #include <Wire.h>
 #include <VL53L1X.h>
 #include <SparkFunSX1509.h>
+
+#include "sensors.h"
 
 const byte SX1509_ADDRESS = 0x3F;
 #define VL53L1X_ADDRESS_START 0x30
@@ -35,23 +37,23 @@ VL53L1X sensors[sensorCount];
 // attachInterrupt(digitalPinToInterrupt(4), doEncoder2A, CHANGE);
 
 // Read ultrasonic value
-void read_ultrasonic(/* Parameters */){
+void read_ultrasonic(void){
   Serial.println("Ultrasonic value \n");
 
 }
 
 // Read infrared value
-void read_infrared(/* Parameters */){
+void read_infrared(void){
   Serial.println("Infrared value \n");  
 }
 
 // Read colour sensor value
-void read_colour(/* Parameters */){
+void read_colour(void){
   Serial.println("colour value \n");  
 }
 
 // Pass in data and average the lot
-void sensor_average(/* Parameters */){
+void sensor_average(void){
   Serial.println("Averaging the sensors \n");
 }
 
