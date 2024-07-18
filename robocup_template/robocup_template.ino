@@ -22,7 +22,7 @@
 #include "sensors.h"
 // #include "weight_collection.h"
 // #include "return_to_base.h" 
-// #include "finite_state_machine.h"
+#include "finite_state_machine.h"
 
 //**********************************************************************************
 // Local Definitions
@@ -34,7 +34,7 @@
 #define IR_READ_TASK_PERIOD                 40
 #define COLOUR_READ_TASK_PERIOD             40
 #define SENSOR_AVERAGE_PERIOD               40
-#define SET_MOTOR_TASK_PERIOD               40
+#define SET_MOTOR_TASK_PERIOD               50
 #define WEIGHT_SCAN_TASK_PERIOD             40
 #define COLLECT_WEIGHT_TASK_PERIOD          40
 #define RETURN_TO_BASE_TASK_PERIOD          40
@@ -44,6 +44,7 @@
 #define VICTORY_DANCE_TASK_PERIOD           40
 
 #define PRINT_TOF_SERIAL_TASK_PERIOD        40
+#define RUN_FINITE_STATE_TASK_PERIOD        40
 
 
 
@@ -65,6 +66,7 @@
 #define VICTORY_DANCE_TASK_NUM_EXECUTE     -1
 
 #define PRINT_TOF_SERIAL_NUM_EXECUTE       -1
+#define RUN_FINITE_STATE_NUM_EXECUTE       -1
 
 // Pin deffinitions
 #define IO_POWER  49
@@ -94,7 +96,7 @@
 Task tPrintTofserial(PRINT_TOF_SERIAL_TASK_PERIOD, PRINT_TOF_SERIAL_NUM_EXECUTE,  &PrintTofSerial);
 
 // Task to set the motor speeds and direction
-Task tSet_motor(SET_MOTOR_TASK_NUM_EXECUTE, SET_MOTOR_TASK_PERIOD,  &set_motor);
+Task tSet_motor(SET_MOTOR_TASK_PERIOD, SET_MOTOR_TASK_NUM_EXECUTE,  &set_motor);
 
 // Tasks to scan for weights and collection upon detection
 // Task tWeight_scan(WEIGHT_SCAN_TASK_PERIOD,       WEIGHT_SCAN_TASK_NUM_EXECUTE,    &weight_scan);
@@ -109,7 +111,7 @@ Task tSet_motor(SET_MOTOR_TASK_NUM_EXECUTE, SET_MOTOR_TASK_PERIOD,  &set_motor);
 //Task tCheck_watchdog(CHECK_WATCHDOG_TASK_PERIOD, CHECK_WATCHDOG_TASK_NUM_EXECUTE, &check_watchdog);
 //Task tVictory_dance(VICTORY_DANCE_TASK_PERIOD,   VICTORY_DANCE_TASK_NUM_EXECUTE,  &victory_dance);
 
-// Task tmovetillwall(40, -1, &moveforwardtillwall);
+Task trunStateMachine(RUN_FINITE_STATE_TASK_PERIOD, RUN_FINITE_STATE_NUM_EXECUTE, &runStateMachine);
 
 Scheduler taskManager;
 
@@ -126,11 +128,12 @@ void task_init();
 void setup() {
   Serial.begin(BAUD_RATE);
   pin_init();
-  robot_init();
+  Wire.begin();
   motor_init();
   TofSensorInit();
   task_init();
-  Wire.begin();
+  robot_init();
+ 
 }
 
 //**********************************************************************************
@@ -180,7 +183,7 @@ void task_init() {
   //taskManager.addTask(tCheck_watchdog);
   //taskManager.addTask(tVictory_dance);  
   taskManager.addTask(tPrintTofserial);
-  // taskManager.addTask(tmovetillwall);
+  taskManager.addTask(trunStateMachine);
 
 
   //enable the tasks
@@ -196,8 +199,8 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
- tPrintTofserial.enable();
-//  tmovetillwall.enable();
+  tPrintTofserial.enable();
+  trunStateMachine.enable();
 
  Serial.println("Tasks have been initialised \n");
 }

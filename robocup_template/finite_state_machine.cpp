@@ -11,12 +11,34 @@
 #include "sensors.h"
 #include "motors.h"
 
-// void moveforwardtillwall (void) {
-//   if (TofcentreValue() > 300 ) {
-//     MoveForward(5);
-//   } else {
-//     MoveForward(0);
-//   }
-// }
+#include <stdint.h>
+
+enum states {
+  START,
+  HOME,
+  SEARCHING,
+  WEIGHTCOLLECTED
+};
+
+enum states g_CurrentState = START;
+
+void runStateMachine(void) 
+{
+  switch (g_CurrentState) {
+    case START:
+      Serial.println("Start State \n");
+      MoveForward(5);
+      break;
+    case HOME:
+      // printf("Medium level");
+      break;
+    case SEARCHING:
+      // printf("High level");
+      break;
+    case WEIGHTCOLLECTED:
+      // printf("High level");
+      break;
+  }
+}
 
 

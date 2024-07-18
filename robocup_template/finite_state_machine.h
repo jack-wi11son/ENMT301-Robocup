@@ -9,7 +9,7 @@
 #define FINITE_STATE_MACHINE_H_
 
 
-// void moveforwardtillwall(void);
+void runStateMachine(void);
 
 
 #endif /* FINITE_STATE_MACHINE_H_ */

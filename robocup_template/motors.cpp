@@ -1,6 +1,9 @@
 #include "Arduino.h"
 #include "motors.h"
 
+static uint16_t g_rightMotorSpeed = 1500; //above 1500 forwards
+static uint16_t g_leftMotorSpeed = 1500; //below 1500 forwards
+
 Servo leftMotor, rightMotor;
 
 void motor_init(void) {
@@ -27,13 +30,13 @@ uint16_t check_speed_limits(uint16_t speed) {
  *It is also a good idea to do so atomically!
  */
 void set_motor(void) {
-
   Serial.println("Change the motor speed \n");
-  
-  //speed = check_speed_limits(speed);
 
-  leftMotor.writeMicroseconds(1750);
-  rightMotor.writeMicroseconds(1250);
+  g_leftMotorSpeed = check_speed_limits(g_leftMotorSpeed);
+  g_rightMotorSpeed = check_speed_limits(g_rightMotorSpeed);
+
+  leftMotor.writeMicroseconds(g_leftMotorSpeed);
+  rightMotor.writeMicroseconds(g_rightMotorSpeed);
 }
 
 
@@ -41,8 +44,8 @@ void set_motor(void) {
 * takes values 1 - 10 to determine how fast forward
 */
 void MoveForward(uint8_t speed) {
-  // set_motor(leftMotor, 1500 + (450*speed/10));
-  // set_motor(rightMotor, 1500 - (450*speed/10));
+  g_rightMotorSpeed = 1500 + (450 * speed)/ 10;
+  g_leftMotorSpeed = 1500 - (450 * speed)/ 10;
 }
 
 
