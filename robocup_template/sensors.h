@@ -24,4 +24,14 @@ void PrintTofSerial(void);
 
 int TofcentreValue (void);
 
+int TofleftValue (void);
+
+int TofrightValue (void);
+
+void IMUsetup(void);
+
+void IMUloop(void);
+
+void IMUprintEvent(sensors_event_t* event);
+
 #endif /* SENSORS_H_ */

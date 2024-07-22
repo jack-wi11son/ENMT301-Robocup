@@ -1,8 +1,29 @@
 #include "Arduino.h"
 #include "motors.h"
 
+//motor speed globals
 static uint16_t g_rightMotorSpeed = 1500; //above 1500 forwards
 static uint16_t g_leftMotorSpeed = 1500; //below 1500 forwards
+
+//globals for dc motor encoder
+volatile unsigned int encoderPos1 = 0;
+unsigned int lastReportedPos1 = 1;
+
+volatile unsigned int encoderPos2 = 0;
+unsigned int lastReportedPos2 = 1;
+
+boolean A_set1 = false;
+boolean B_set1 = false;
+boolean A_set2 = false;
+boolean B_set2 = false;
+
+enum PinAssignments {
+  encoder1PinA = 2,
+  encoder1PinB = 3,
+  
+  encoder2PinA = 4,
+  encoder2PinB = 5,
+};
 
 Servo leftMotor, rightMotor;
 
@@ -16,7 +37,7 @@ void motor_init(void) {
  *
  */
 uint16_t check_speed_limits(uint16_t speed) {
-  Serial.println("Check the motor speed limit \n");
+  // Serial.println("Check the motor speed limit \n");
   if (speed > MAX_SPEED_CAP ){
     speed = MAX_SPEED_CAP;
   } else if (speed < MIN_SPEED_CAP) {
@@ -30,7 +51,7 @@ uint16_t check_speed_limits(uint16_t speed) {
  *It is also a good idea to do so atomically!
  */
 void set_motor(void) {
-  Serial.println("Change the motor speed \n");
+  // Serial.println("Change the motor speed \n");
 
   g_leftMotorSpeed = check_speed_limits(g_leftMotorSpeed);
   g_rightMotorSpeed = check_speed_limits(g_rightMotorSpeed);
@@ -43,10 +64,77 @@ void set_motor(void) {
 /*Moves the robot forwards  
 * takes values 1 - 10 to determine how fast forward
 */
-void MoveForward(uint8_t speed) {
+void MoveForward(uint8_t speed) 
+{
+  g_rightMotorSpeed = 1500 - (450 * speed)/ 10;
+  g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
+}
+
+/**/
+void MoveLeft(uint8_t speed)
+{
   g_rightMotorSpeed = 1500 + (450 * speed)/ 10;
+  g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
+}
+
+void MoveRight(uint8_t speed)
+{
+  g_rightMotorSpeed = 1500 - (450 * speed)/ 10;
   g_leftMotorSpeed = 1500 - (450 * speed)/ 10;
 }
+
+void encoderSetUp(void)
+{
+  pinMode(encoder1PinA, INPUT);       //Set encoder pins as inputs
+  pinMode(encoder1PinB, INPUT); 
+  pinMode(encoder2PinA, INPUT); 
+  pinMode(encoder2PinB, INPUT); 
+
+  attachInterrupt(digitalPinToInterrupt(2), doEncoder1A, CHANGE);  //Set up an interrupt for each encoder
+  attachInterrupt(digitalPinToInterrupt(4), doEncoder2A, CHANGE);
+}
+
+void printEncoderSerial(void)
+{
+  if ((lastReportedPos1 != encoderPos1)||(lastReportedPos2 != encoderPos2)) 
+  {
+    Serial.print("Index:");
+    Serial.print(encoderPos1, DEC);
+    Serial.print(":");
+    Serial.print(encoderPos2, DEC);
+    Serial.println();
+    lastReportedPos1 = encoderPos1;
+    lastReportedPos2 = encoderPos2;
+  }
+}
+
+// Interrupt on A changing state
+void doEncoder1A(void)
+{
+  // Test transition
+  A_set1 = digitalRead(encoder1PinA) == HIGH;
+  // and adjust counter + if A leads B
+  encoderPos1 += (A_set1 != B_set1) ? -1 : +1;
+  
+  B_set1 = digitalRead(encoder1PinB) == HIGH;
+  // and adjust counter + if B follows A
+  encoderPos1 += (A_set1 == B_set1) ? -1 : +1;
+}
+
+
+// Interrupt on A changing state
+void doEncoder2A(void)
+{
+  // Test transition
+  A_set2 = digitalRead(encoder2PinA) == HIGH;
+  // and adjust counter + if A leads B
+  encoderPos2 += (A_set2 != B_set2) ? +1 : -1;
+  
+   B_set2 = digitalRead(encoder2PinB) == HIGH;
+  // and adjust counter + if B follows A
+  encoderPos2 += (A_set2 == B_set2) ? +1 : -1;
+}
+
 
 
 

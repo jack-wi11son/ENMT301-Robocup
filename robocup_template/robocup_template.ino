@@ -43,8 +43,9 @@
 #define CHECK_WATCHDOG_TASK_PERIOD          40
 #define VICTORY_DANCE_TASK_PERIOD           40
 
-#define PRINT_TOF_SERIAL_TASK_PERIOD        40
+#define PRINT_TOF_SERIAL_TASK_PERIOD        80
 #define RUN_FINITE_STATE_TASK_PERIOD        40
+#define PRINT_ENCODER_SERIAL_TASK_PERIOD    40
 
 
 
@@ -67,13 +68,10 @@
 
 #define PRINT_TOF_SERIAL_NUM_EXECUTE       -1
 #define RUN_FINITE_STATE_NUM_EXECUTE       -1
+#define PRINT_ENCODER_SERIAL_NUM_EXECUTE   -1
 
 // Pin deffinitions
 #define IO_POWER  49
-#define encoder1PinA 2
-#define encoder1PinB 3
-#define encoder2PinA 4
-#define encoder2PinB 5
 
 
 // Serial deffinitions
@@ -94,6 +92,7 @@
 // Task tRead_colour(COLOUR_READ_TASK_PERIOD,       COLOUR_READ_TASK_NUM_EXECUTE,    &read_colour);
 // Task tSensor_average(SENSOR_AVERAGE_PERIOD,      SENSOR_AVERAGE_NUM_EXECUTE,      &sensor_average);
 Task tPrintTofserial(PRINT_TOF_SERIAL_TASK_PERIOD, PRINT_TOF_SERIAL_NUM_EXECUTE,  &PrintTofSerial);
+Task tPrintEncoderSerial(PRINT_ENCODER_SERIAL_TASK_PERIOD, PRINT_ENCODER_SERIAL_NUM_EXECUTE, &printEncoderSerial);
 
 // Task to set the motor speeds and direction
 Task tSet_motor(SET_MOTOR_TASK_PERIOD, SET_MOTOR_TASK_NUM_EXECUTE,  &set_motor);
@@ -131,6 +130,7 @@ void setup() {
   Wire.begin();
   motor_init();
   TofSensorInit();
+  encoderSetUp();
   task_init();
   robot_init();
  
@@ -146,12 +146,6 @@ void pin_init(){
 
     pinMode(IO_POWER, OUTPUT);              //Pin 49 is used to enable IO power
     digitalWrite(IO_POWER, 1);              //Enable IO power on main CPU board
-
-    pinMode(encoder1PinA, INPUT);       //Set encoder pins as inputs
-    pinMode(encoder1PinB, INPUT); 
-    pinMode(encoder2PinA, INPUT); 
-    pinMode(encoder2PinB, INPUT); 
-
 }
 
 //**********************************************************************************
@@ -182,8 +176,9 @@ void task_init() {
   // taskManager.addTask(tUnload_weights);
   //taskManager.addTask(tCheck_watchdog);
   //taskManager.addTask(tVictory_dance);  
-  taskManager.addTask(tPrintTofserial);
+  // taskManager.addTask(tPrintTofserial);
   taskManager.addTask(trunStateMachine);
+  taskManager.addTask(tPrintEncoderSerial);
 
 
   //enable the tasks
@@ -199,8 +194,9 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
-  tPrintTofserial.enable();
+  // tPrintTofserial.enable();
   trunStateMachine.enable();
+  tPrintEncoderSerial.enable();
 
  Serial.println("Tasks have been initialised \n");
 }

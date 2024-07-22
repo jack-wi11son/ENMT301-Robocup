@@ -27,7 +27,16 @@ void runStateMachine(void)
   switch (g_CurrentState) {
     case START:
       Serial.println("Start State \n");
-      MoveForward(5);
+      if (TofcentreValue() < 500 | TofleftValue() < 100 | TofrightValue() < 100) {
+        if (TofleftValue() > TofrightValue()) {
+          MoveLeft(10);
+        } else {
+          MoveRight(10);
+        }
+      } else {
+        MoveForward(8);
+      }
+
       break;
     case HOME:
       // printf("Medium level");
