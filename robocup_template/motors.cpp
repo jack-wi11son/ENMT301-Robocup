@@ -21,8 +21,8 @@ boolean B_set2 = false;
 
 //globals for odometry in mm
 #define ENCODER_TO_1000MM 1000
-int32_t g_odom = 0;
-uint32_t deltaEncoder;
+static int32_t g_odom = 0;
+static uint32_t deltaEncoder;
 
 
 enum PinAssignments {
@@ -146,9 +146,14 @@ void doEncoder2A(void)
 void OdomReading(void)
 {
   deltaEncoder = (encoderPos1 + encoderPos2) / 2;
-  g_odom = ENCODER_TO_1000MM * deltaEncoder;
+  g_odom += ENCODER_TO_1000MM * deltaEncoder / 1000; // convert from encoder value to 1000mm then to mm
   encoderPos1 = 0;
   encoderPos2 = 0;
+}
+
+int32_t GetOdom(void)
+{
+  return g_odom;
 }
 
 

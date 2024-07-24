@@ -241,7 +241,12 @@ void IMUprintEvent(sensors_event_t* event) {
   Serial.println(z);
 }
 
-void GetHeadingDeg(void)
+float GetHeadingDeg(void)
 {
   return g_headingDeg;
+}
+
+float GetHeadingRad(void)
+{
+  return (g_headingDeg * 3.141592654 / 180);
 }
