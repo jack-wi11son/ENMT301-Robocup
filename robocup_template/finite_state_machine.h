@@ -11,5 +11,7 @@
 
 void runStateMachine(void);
 
+void MoveForwardAvoid(void);
+
 
 #endif /* FINITE_STATE_MACHINE_H_ */
