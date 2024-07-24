@@ -22,6 +22,11 @@ enum states {
 
 enum states g_CurrentState = START;
 
+//postion globals in mm
+
+uint32_t g_XPos = 0;
+uint32_t g_YPos = 0;
+
 void runStateMachine(void) 
 {
   switch (g_CurrentState) {
@@ -58,6 +63,11 @@ void MoveForwardAvoid(void)
   } else {
     MoveForward(10);
   }
+}
+
+void CalcPos(void)
+{
+  g_XPos += 
 }
 
 

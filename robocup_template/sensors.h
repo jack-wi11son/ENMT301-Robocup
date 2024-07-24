@@ -47,4 +47,6 @@ void IMUloop(void);
 
 void IMUprintEvent(sensors_event_t* event);
 
+void GetHeadingDeg(void);
+
 #endif /* SENSORS_H_ */

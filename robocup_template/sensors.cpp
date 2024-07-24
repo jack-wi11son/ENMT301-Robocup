@@ -37,6 +37,9 @@ Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28);
 // attachInterrupt(digitalPinToInterrupt(2), doEncoder1A, CHANGE);  //Set up an interrupt for each encoder
 // attachInterrupt(digitalPinToInterrupt(4), doEncoder2A, CHANGE);
 
+//globals for IMU DATA
+float g_headingDeg;
+
 // Read ultrasonic value
 void read_ultrasonic(void){
   Serial.println("Ultrasonic value \n");
@@ -152,32 +155,35 @@ void IMUloop(void)
   bno.getEvent(&accelerometerData, Adafruit_BNO055::VECTOR_ACCELEROMETER);
   bno.getEvent(&gravityData, Adafruit_BNO055::VECTOR_GRAVITY);
 
-  IMUprintEvent(&orientationData);
-  IMUprintEvent(&angVelocityData);
-  IMUprintEvent(&linearAccelData);
-  IMUprintEvent(&magnetometerData);
-  IMUprintEvent(&accelerometerData);
-  IMUprintEvent(&gravityData);
+  g_headingDeg = orientationData.orientation.x;
+  Serial.println(g_headingDeg);
 
-  int8_t boardTemp = bno.getTemp();
-  Serial.println();
-  Serial.print(F("temperature: "));
-  Serial.println(boardTemp);
+  // IMUprintEvent(&orientationData);
+  // IMUprintEvent(&angVelocityData);
+  // IMUprintEvent(&linearAccelData);
+  // IMUprintEvent(&magnetometerData);
+  // IMUprintEvent(&accelerometerData);
+  // IMUprintEvent(&gravityData);
 
-  uint8_t system, gyro, accel, mag = 0;
-  bno.getCalibration(&system, &gyro, &accel, &mag);
-  Serial.println();
-  Serial.print("Calibration: Sys=");
-  Serial.print(system);
-  Serial.print(" Gyro=");
-  Serial.print(gyro);
-  Serial.print(" Accel=");
-  Serial.print(accel);
-  Serial.print(" Mag=");
-  Serial.println(mag);
+  // int8_t boardTemp = bno.getTemp();
+  // Serial.println();
+  // Serial.print(F("temperature: "));
+  // Serial.println(boardTemp);
 
-  Serial.println("--");
-  delay(BNO055_SAMPLERATE_DELAY_MS);
+  // uint8_t system, gyro, accel, mag = 0;
+  // bno.getCalibration(&system, &gyro, &accel, &mag);
+  // Serial.println();
+  // Serial.print("Calibration: Sys=");
+  // Serial.print(system);
+  // Serial.print(" Gyro=");
+  // Serial.print(gyro);
+  // Serial.print(" Accel=");
+  // Serial.print(accel);
+  // Serial.print(" Mag=");
+  // Serial.println(mag);
+
+  // Serial.println("--");
+  // delay(BNO055_SAMPLERATE_DELAY_MS);
 }
 
 void IMUprintEvent(sensors_event_t* event) {
@@ -233,4 +239,9 @@ void IMUprintEvent(sensors_event_t* event) {
   Serial.print(y);
   Serial.print(" |\tz= ");
   Serial.println(z);
+}
+
+void GetHeadingDeg(void)
+{
+  return g_headingDeg;
 }
