@@ -46,7 +46,7 @@
 #define PRINT_TOF_SERIAL_TASK_PERIOD        80
 #define RUN_FINITE_STATE_TASK_PERIOD        40
 #define PRINT_ENCODER_SERIAL_TASK_PERIOD    40
-
+#define IMU_TASK_PERIOD                     40 
 
 
 
@@ -69,13 +69,14 @@
 #define PRINT_TOF_SERIAL_NUM_EXECUTE       -1
 #define RUN_FINITE_STATE_NUM_EXECUTE       -1
 #define PRINT_ENCODER_SERIAL_NUM_EXECUTE   -1
+#define IMU_NUM_EXECUTE                    -1
 
 // Pin deffinitions
 #define IO_POWER  49
 
 
 // Serial deffinitions
-#define BAUD_RATE 9600
+#define BAUD_RATE 115200
 
 
 
@@ -112,6 +113,8 @@ Task tSet_motor(SET_MOTOR_TASK_PERIOD, SET_MOTOR_TASK_NUM_EXECUTE,  &set_motor);
 
 Task trunStateMachine(RUN_FINITE_STATE_TASK_PERIOD, RUN_FINITE_STATE_NUM_EXECUTE, &runStateMachine);
 
+Task tImuRefresh(IMU_TASK_PERIOD, IMU_NUM_EXECUTE, &IMUloop);
+
 Scheduler taskManager;
 
 //**********************************************************************************
@@ -131,6 +134,7 @@ void setup() {
   motor_init();
   TofSensorInit();
   encoderSetUp();
+  IMUsetup();
   task_init();
   robot_init();
  
@@ -179,6 +183,7 @@ void task_init() {
   // taskManager.addTask(tPrintTofserial);
   taskManager.addTask(trunStateMachine);
   taskManager.addTask(tPrintEncoderSerial);
+  taskManager.addTask(tImuRefresh);
 
 
   //enable the tasks
@@ -197,6 +202,7 @@ void task_init() {
   // tPrintTofserial.enable();
   trunStateMachine.enable();
   tPrintEncoderSerial.enable();
+  tImuRefresh.enable();
 
  Serial.println("Tasks have been initialised \n");
 }

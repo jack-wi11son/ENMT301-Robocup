@@ -2,8 +2,21 @@
 //         sensors.h     
 //************************************
 
+
+
 #ifndef SENSORS_H_
 #define SENSORS_H_
+
+
+#include "Arduino.h"
+
+#include <Wire.h>
+#include <VL53L1X.h>
+#include <SparkFunSX1509.h>
+
+#include <Adafruit_Sensor.h>
+#include <Adafruit_BNO055.h>
+#include <utility/imumaths.h>
 
 // Read ultrasonic value
 void read_ultrasonic(void);

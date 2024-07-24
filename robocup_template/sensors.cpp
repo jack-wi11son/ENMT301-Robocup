@@ -6,18 +6,9 @@
  // the sensors.
 
 
-
-#include "Arduino.h"
-
-#include <Wire.h>
-#include <VL53L1X.h>
-#include <SparkFunSX1509.h>
-
 #include "sensors.h"
 
-#include <Adafruit_Sensor.h>
-#include <Adafruit_BNO055.h>
-#include <utility/imumaths.h>
+
 
 const byte SX1509_ADDRESS = 0x3F;
 #define VL53L1X_ADDRESS_START 0x30
@@ -147,7 +138,7 @@ void IMUsetup (void)
     while (1);
   }
 
-  delay(1000);
+  delay(500);
 }
 
 void IMUloop(void)
@@ -161,12 +152,12 @@ void IMUloop(void)
   bno.getEvent(&accelerometerData, Adafruit_BNO055::VECTOR_ACCELEROMETER);
   bno.getEvent(&gravityData, Adafruit_BNO055::VECTOR_GRAVITY);
 
-  printEvent(&orientationData);
-  printEvent(&angVelocityData);
-  printEvent(&linearAccelData);
-  printEvent(&magnetometerData);
-  printEvent(&accelerometerData);
-  printEvent(&gravityData);
+  IMUprintEvent(&orientationData);
+  IMUprintEvent(&angVelocityData);
+  IMUprintEvent(&linearAccelData);
+  IMUprintEvent(&magnetometerData);
+  IMUprintEvent(&accelerometerData);
+  IMUprintEvent(&gravityData);
 
   int8_t boardTemp = bno.getTemp();
   Serial.println();
