@@ -49,7 +49,7 @@ void runStateMachine(void)
 */
 void MoveForwardAvoid(void)
 {
-  if (TofcentreValue() < 500 | TofleftValue() < 100 | TofrightValue() < 100) {
+  if ((TofcentreValue() < 500) | (TofleftValue() < 100) | (TofrightValue() < 100)) {
     if (TofleftValue() > TofrightValue()) {
       MoveLeft(10);
     } else {

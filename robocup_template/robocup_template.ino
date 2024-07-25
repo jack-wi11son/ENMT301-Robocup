@@ -71,6 +71,7 @@
 #define PRINT_ENCODER_SERIAL_NUM_EXECUTE   -1
 #define IMU_NUM_EXECUTE                    -1
 
+
 // Pin deffinitions
 #define IO_POWER  49
 
@@ -114,6 +115,8 @@ Task tSet_motor(SET_MOTOR_TASK_PERIOD, SET_MOTOR_TASK_NUM_EXECUTE,  &set_motor);
 Task trunStateMachine(RUN_FINITE_STATE_TASK_PERIOD, RUN_FINITE_STATE_NUM_EXECUTE, &runStateMachine);
 
 Task tImuRefresh(IMU_TASK_PERIOD, IMU_NUM_EXECUTE, &IMUloop);
+
+
 
 Scheduler taskManager;
 
