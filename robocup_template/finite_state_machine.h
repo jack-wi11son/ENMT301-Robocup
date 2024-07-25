@@ -13,5 +13,9 @@ void runStateMachine(void);
 
 void MoveForwardAvoid(void);
 
+void CalcPos(void);
+
+void CalcHome(void);
+
 
 #endif /* FINITE_STATE_MACHINE_H_ */

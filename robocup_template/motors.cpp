@@ -1,5 +1,7 @@
+#include <stdint.h>
 #include "Arduino.h"
 #include "motors.h"
+#include <stdint.h>
 
 //motor speed globals
 static uint16_t g_rightMotorSpeed = 1500; //above 1500 forwards
@@ -16,6 +18,12 @@ boolean A_set1 = false;
 boolean B_set1 = false;
 boolean A_set2 = false;
 boolean B_set2 = false;
+
+//globals for odometry in mm
+#define ENCODER_TO_1000MM 1000
+static int32_t g_odom = 0;
+static uint32_t deltaEncoder;
+
 
 enum PinAssignments {
   encoder1PinA = 2,
@@ -133,6 +141,19 @@ void doEncoder2A(void)
    B_set2 = digitalRead(encoder2PinB) == HIGH;
   // and adjust counter + if B follows A
   encoderPos2 += (A_set2 == B_set2) ? +1 : -1;
+}
+
+void OdomReading(void)
+{
+  deltaEncoder = (encoderPos1 + encoderPos2) / 2;
+  g_odom += ENCODER_TO_1000MM * deltaEncoder / 1000; // convert from encoder value to 1000mm then to mm
+  encoderPos1 = 0;
+  encoderPos2 = 0;
+}
+
+int32_t GetOdom(void)
+{
+  return g_odom;
 }
 
 
