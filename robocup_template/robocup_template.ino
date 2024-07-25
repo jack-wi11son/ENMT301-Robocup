@@ -21,7 +21,7 @@
 #include "motors.h"
 #include "sensors.h"
 // #include "weight_collection.h"
-// #include "return_to_base.h" 
+#include "return_to_base.h" 
 #include "finite_state_machine.h"
 
 //**********************************************************************************
@@ -47,6 +47,9 @@
 #define RUN_FINITE_STATE_TASK_PERIOD        40
 #define PRINT_ENCODER_SERIAL_TASK_PERIOD    40
 #define IMU_TASK_PERIOD                     40 
+#define POS_TASK_PERIOD                     100
+#define HOME_VECTOR_TASK_PERIOD             100
+
 
 
 
@@ -70,6 +73,8 @@
 #define RUN_FINITE_STATE_NUM_EXECUTE       -1
 #define PRINT_ENCODER_SERIAL_NUM_EXECUTE   -1
 #define IMU_NUM_EXECUTE                    -1
+#define POS_NUM_EXECUTE                    -1
+#define HOME_VECTOR_NUM_EXECUTE            -1
 
 
 // Pin deffinitions
@@ -107,6 +112,8 @@ Task tSet_motor(SET_MOTOR_TASK_PERIOD, SET_MOTOR_TASK_NUM_EXECUTE,  &set_motor);
 // Task tReturn_to_base(RETURN_TO_BASE_TASK_PERIOD, RETURN_TO_BASE_TASK_NUM_EXECUTE, &return_to_base);
 // Task tDetect_base(DETECT_BASE_TASK_PERIOD,       DETECT_BASE_TASK_NUM_EXECUTE,    &detect_base);
 // Task tUnload_weights(UNLOAD_WEIGHTS_TASK_PERIOD, UNLOAD_WEIGHTS_TASK_NUM_EXECUTE, &unload_weights);
+Task tCalcPos(POS_TASK_PERIOD, POS_NUM_EXECUTE, &CalcPos);
+Task tCalcHome(HOME_VECTOR_TASK_PERIOD, HOME_VECTOR_NUM_EXECUTE, &CalcHome);
 
 // Tasks to check the 'watchdog' timer (These will need to be added in)
 //Task tCheck_watchdog(CHECK_WATCHDOG_TASK_PERIOD, CHECK_WATCHDOG_TASK_NUM_EXECUTE, &check_watchdog);
@@ -187,6 +194,8 @@ void task_init() {
   taskManager.addTask(trunStateMachine);
   taskManager.addTask(tPrintEncoderSerial);
   taskManager.addTask(tImuRefresh);
+  taskManager.addTask(tCalcPos);
+  taskManager.addTask(tCalcHome);
 
 
   //enable the tasks
@@ -206,6 +215,8 @@ void task_init() {
   trunStateMachine.enable();
   tPrintEncoderSerial.enable();
   tImuRefresh.enable();
+  tCalcPos.enable();
+  tCalcHome.enable();
 
  Serial.println("Tasks have been initialised \n");
 }

@@ -146,7 +146,7 @@ void doEncoder2A(void)
 void OdomReading(void)
 {
   deltaEncoder = (encoderPos1 + encoderPos2) / 2;
-  g_odom += ENCODER_TO_1000MM * deltaEncoder / 1000; // convert from encoder value to 1000mm then to mm
+  g_odom += ENCODER_TO_1000MM * deltaEncoder / 1000; // convert from encoder value to 1000*mm then to mm
   encoderPos1 = 0;
   encoderPos2 = 0;
 }
