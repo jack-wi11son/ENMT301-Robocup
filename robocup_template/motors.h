@@ -37,7 +37,7 @@ void doEncoder2A(void);
 
 void OdomReading(void);
 
-int32_t GetOdom(void);
+float GetOdom(void);
 
 
 #endif /* MOTORS_H_ */

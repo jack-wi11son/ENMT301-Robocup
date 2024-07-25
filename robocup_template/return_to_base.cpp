@@ -12,7 +12,7 @@
 #include "sensors.h"
 
 // Local definitions
-//#define 
+#define DEADBAND_ANGLE 10 * 3.141592654  / 180 //+=angle in rads that it wont respond to 
 
 //postion globals in mm
 int32_t g_XPos = 0;
@@ -25,10 +25,14 @@ float g_HeadingHome;
 int32_t g_DistanceHome;
 
 // Return to home base
-void return_to_base(/* Parameters */){
+void return_to_base(void){
   Serial.println("Returning to base \n");
-  if (g_HeadingHome  > 10){
-
+  if ((GetHeadingRad() - g_HeadingHome) > DEADBAND_ANGLE){
+    MoveLeft(8);
+  } else if ((GetHeadingRad() - g_HeadingHome) < DEADBAND_ANGLE) {
+    MoveRight(8);
+  } else {
+    MoveForward(8);
   }
 
 }

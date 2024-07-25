@@ -16,6 +16,9 @@ void detect_base();
 // Unload weights in home base
 void unload_weights();
 
+void CalcPos(void);
+
+void CalcHome(void);
 
 
 #endif /* RETURN_TO_BASE_H_ */

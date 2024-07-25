@@ -156,7 +156,7 @@ void IMUloop(void)
   bno.getEvent(&gravityData, Adafruit_BNO055::VECTOR_GRAVITY);
 
   g_headingDeg = orientationData.orientation.x;
-  Serial.println(g_headingDeg);
+  // Serial.println(g_headingDeg);
 
   // IMUprintEvent(&orientationData);
   // IMUprintEvent(&angVelocityData);
