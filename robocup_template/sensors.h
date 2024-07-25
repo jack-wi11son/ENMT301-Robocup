@@ -47,11 +47,8 @@ void IMUloop(void);
 
 void IMUprintEvent(sensors_event_t* event);
 
-<<<<<<< HEAD
-=======
 float GetHeadingDeg(void);
 
 float GetHeadingRad(void);
->>>>>>> 07e21f517c520d4e4f355cb80963cc2003b54729
 
 #endif /* SENSORS_H_ */
