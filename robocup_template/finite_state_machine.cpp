@@ -11,6 +11,7 @@
 #include "finite_state_machine.h"
 #include "sensors.h"
 #include "motors.h"
+#include "return_to_base.h"
 
 #include <stdint.h>
 #include <math.h>
@@ -42,12 +43,17 @@ void runStateMachine(void)
     case SEARCHING:
       // printf("High level");
       MoveForwardAvoid();
+      Serial.println(GetOdom());
+      if (GetOdom() > 1000) {
+        g_CurrentState = RETURNHOME;
+      }
       break;
     case WEIGHTCOLLECTED:
       // printf("High level");
       break;
     case RETURNHOME:
       // printf("High level");
+      return_to_base();
 
       break;
   }
@@ -68,6 +74,7 @@ void MoveForwardAvoid(void)
     MoveForward(10);
   }
 }
+
 
 
 

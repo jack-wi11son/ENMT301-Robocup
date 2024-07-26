@@ -49,6 +49,7 @@
 #define IMU_TASK_PERIOD                     40 
 #define POS_TASK_PERIOD                     100
 #define HOME_VECTOR_TASK_PERIOD             100
+#define ODOMETRY_TASK_PERIOD                40
 
 
 
@@ -75,6 +76,7 @@
 #define IMU_NUM_EXECUTE                    -1
 #define POS_NUM_EXECUTE                    -1
 #define HOME_VECTOR_NUM_EXECUTE            -1
+#define ODOMETRY_NUM_EXECUTE               -1
 
 
 // Pin deffinitions
@@ -103,6 +105,7 @@ Task tPrintEncoderSerial(PRINT_ENCODER_SERIAL_TASK_PERIOD, PRINT_ENCODER_SERIAL_
 
 // Task to set the motor speeds and direction
 Task tSet_motor(SET_MOTOR_TASK_PERIOD, SET_MOTOR_TASK_NUM_EXECUTE,  &set_motor);
+Task tOdomReading(ODOMETRY_TASK_PERIOD, ODOMETRY_NUM_EXECUTE, &OdomReading);
 
 // Tasks to scan for weights and collection upon detection
 // Task tWeight_scan(WEIGHT_SCAN_TASK_PERIOD,       WEIGHT_SCAN_TASK_NUM_EXECUTE,    &weight_scan);
@@ -194,8 +197,10 @@ void task_init() {
   taskManager.addTask(trunStateMachine);
   taskManager.addTask(tPrintEncoderSerial);
   taskManager.addTask(tImuRefresh);
+  taskManager.addTask(tOdomReading);
   taskManager.addTask(tCalcPos);
   taskManager.addTask(tCalcHome);
+
 
 
   //enable the tasks
@@ -215,6 +220,7 @@ void task_init() {
   trunStateMachine.enable();
   tPrintEncoderSerial.enable();
   tImuRefresh.enable();
+  tOdomReading.enable();
   tCalcPos.enable();
   tCalcHome.enable();
 

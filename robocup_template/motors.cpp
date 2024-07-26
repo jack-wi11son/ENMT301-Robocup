@@ -9,11 +9,11 @@ static uint16_t g_leftMotorSpeed = 1500; //below 1500 forwards
 static uint16_t g_combineMotorSpeed = 1500;
 
 //globals for dc motor encoder
-volatile unsigned int encoderPos1 = 0;
-unsigned int lastReportedPos1 = 1;
+volatile int encoderPos1 = 0;
+int lastReportedPos1 = 1;
 
-volatile unsigned int encoderPos2 = 0;
-unsigned int lastReportedPos2 = 1;
+volatile int encoderPos2 = 0;
+int lastReportedPos2 = 1;
 
 boolean A_set1 = false;
 boolean B_set1 = false;
@@ -21,9 +21,10 @@ boolean A_set2 = false;
 boolean B_set2 = false;
 
 //globals for odometry in mm
-#define ENCODER_TO_1000MM 1000
-static int32_t g_odom = 0;
-static uint32_t deltaEncoder;
+#define ENCODER_TO_1000MM 85
+static float g_odom = 0;
+static float prevEncoder1;
+static float prevEncoder2;
 
 
 enum PinAssignments {
@@ -150,13 +151,15 @@ void doEncoder2A(void)
 
 void OdomReading(void)
 {
-  deltaEncoder = (encoderPos1 + encoderPos2) / 2;
+  float localencoder1 = encoderPos1;
+  float localencoder2 = encoderPos2;
+  float deltaEncoder = ((localencoder1 - prevEncoder1) + (localencoder2 - prevEncoder2)) / 2;
   g_odom += ENCODER_TO_1000MM * deltaEncoder / 1000; // convert from encoder value to 1000*mm then to mm
-  encoderPos1 = 0;
-  encoderPos2 = 0;
+  prevEncoder1 = localencoder1;
+  prevEncoder2 = localencoder2;
 }
 
-int32_t GetOdom(void)
+float GetOdom(void)
 {
   return g_odom;
 }
