@@ -39,6 +39,7 @@ void runStateMachine(void)
       break;
     case HOME:
       // printf("Medium level");
+      MoveForward(0);
       break;
     case SEARCHING:
       // printf("High level");
@@ -53,8 +54,10 @@ void runStateMachine(void)
       break;
     case RETURNHOME:
       // printf("High level");
+      if (GetDisHome() < 50) {
+       g_CurrentState = HOME;
+      }
       return_to_base();
-
       break;
   }
 }

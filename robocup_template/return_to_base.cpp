@@ -26,10 +26,6 @@ int32_t g_DistanceHome;
 
 // Return to home base
 void return_to_base(void){
-  Serial.println("Returning to base \n");
-  Serial.print(g_HeadingHome);
-  Serial.print("\t |");
-  Serial.println(GetHeadingRad());
   if ((g_HeadingHome - GetHeadingRad()) < -1 * DEADBAND_ANGLE){
     Serial.print("left");
     MoveLeft(8);
@@ -40,6 +36,7 @@ void return_to_base(void){
         Serial.print("forwards \n");
     MoveForward(8);
   }
+
 
 }
 
@@ -71,15 +68,20 @@ void CalcHome(void)
 {
   g_DistanceHome = sqrt(g_XPos * g_XPos + g_YPos * g_YPos);
 
-  if (g_YPos > 0 & g_XPos > 0) {
+  if ((g_YPos > 0) & (g_XPos > 0)) {
     g_HeadingHome = atan((-g_YPos / -g_XPos) + PI) + PI;
-  } else if (g_YPos > 0 & g_XPos < 0) {
+  } else if ((g_YPos > 0) & (g_XPos < 0)) {
     g_HeadingHome = atan((-g_YPos / -g_XPos) + PI);
-  } else if  (g_YPos < 0 & g_XPos > 0) {
+  } else if  ((g_YPos < 0) & (g_XPos > 0)) {
     g_HeadingHome = atan((-g_YPos / -g_XPos)) + PI;
   } else {
       g_HeadingHome = atan2(-g_YPos, -g_XPos);
   }
-
 }
+
+int32_t GetDisHome(void)
+{
+  return g_DistanceHome;
+}
+
 

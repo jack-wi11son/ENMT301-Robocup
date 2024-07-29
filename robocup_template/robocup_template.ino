@@ -190,7 +190,7 @@ void task_init() {
   // taskManager.addTask(tUnload_weights);
   //taskManager.addTask(tCheck_watchdog);
   //taskManager.addTask(tVictory_dance);  
-  // taskManager.addTask(tPrintTofserial);
+  taskManager.addTask(tPrintTofserial);
   taskManager.addTask(trunStateMachine);
   taskManager.addTask(tPrintEncoderSerial);
   taskManager.addTask(tImuRefresh);
@@ -213,7 +213,7 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
-  // tPrintTofserial.enable();
+  tPrintTofserial.enable();
   trunStateMachine.enable();
   tPrintEncoderSerial.enable();
   tImuRefresh.enable();
