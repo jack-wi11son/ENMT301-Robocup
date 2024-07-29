@@ -78,6 +78,7 @@
 #define HOME_VECTOR_NUM_EXECUTE            -1
 #define ODOMETRY_NUM_EXECUTE               -1
 
+
 // Pin deffinitions
 #define IO_POWER  49
 
@@ -124,6 +125,8 @@ Task tCalcHome(HOME_VECTOR_TASK_PERIOD, HOME_VECTOR_NUM_EXECUTE, &CalcHome);
 Task trunStateMachine(RUN_FINITE_STATE_TASK_PERIOD, RUN_FINITE_STATE_NUM_EXECUTE, &runStateMachine);
 
 Task tImuRefresh(IMU_TASK_PERIOD, IMU_NUM_EXECUTE, &IMUloop);
+
+
 
 Scheduler taskManager;
 

@@ -6,6 +6,7 @@
 //motor speed globals
 static uint16_t g_rightMotorSpeed = 1500; //above 1500 forwards
 static uint16_t g_leftMotorSpeed = 1500; //below 1500 forwards
+static uint16_t g_combineMotorSpeed = 1500;
 
 //globals for dc motor encoder
 volatile int encoderPos1 = 0;
@@ -34,11 +35,12 @@ enum PinAssignments {
   encoder2PinB = 5,
 };
 
-Servo leftMotor, rightMotor;
+Servo leftMotor, rightMotor, combineMotor;
 
 void motor_init(void) {
   leftMotor.attach(LEFT_MOTOR_ADDRESS);
   rightMotor.attach(RIGHT_MOTOR_ADDRESS);
+  combineMotor.attach(COMBINE_MOTOR_ADDRESS);
 }
 
 /* Check whether the speed value to be written is within the maximum
@@ -64,9 +66,11 @@ void set_motor(void) {
 
   g_leftMotorSpeed = check_speed_limits(g_leftMotorSpeed);
   g_rightMotorSpeed = check_speed_limits(g_rightMotorSpeed);
+  g_combineMotorSpeed = check_speed_limits(g_combineMotorSpeed);
 
   leftMotor.writeMicroseconds(g_leftMotorSpeed);
   rightMotor.writeMicroseconds(g_rightMotorSpeed);
+  combineMotor.writeMicroseconds(g_combineMotorSpeed);
 }
 
 
@@ -77,6 +81,7 @@ void MoveForward(uint8_t speed)
 {
   g_rightMotorSpeed = 1500 - (450 * speed)/ 10;
   g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
+  g_combineMotorSpeed = 1500 + (450 * speed) / 10;
 }
 
 /**/
