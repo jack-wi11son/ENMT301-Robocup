@@ -43,7 +43,7 @@ void runStateMachine(void)
     case SEARCHING:
       // printf("High level");
       MoveForwardAvoid();
-      Serial.println(GetOdom());
+      // Serial.println(GetOdom());
       if (GetOdom() > 1000) {
         g_CurrentState = RETURNHOME;
       }
@@ -66,9 +66,9 @@ void MoveForwardAvoid(void)
 {
   if ((TofcentreValue() < 500) | (TofleftValue() < 100) | (TofrightValue() < 100)) {
     if (TofleftValue() > TofrightValue()) {
-      MoveLeft(10);
-    } else {
       MoveRight(10);
+    } else {
+      MoveLeft(10);
     }
   } else {
     MoveForward(10);
