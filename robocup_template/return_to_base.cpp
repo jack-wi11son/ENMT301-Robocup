@@ -12,7 +12,7 @@
 #include "sensors.h"
 
 // Local definitions
-#define DEADBAND_ANGLE 10 * 3.141592654  / 180 //+=angle in rads that it wont respond to 
+#define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to 
 
 //postion globals in mm
 int32_t g_XPos = 0;
@@ -27,11 +27,17 @@ int32_t g_DistanceHome;
 // Return to home base
 void return_to_base(void){
   Serial.println("Returning to base \n");
-  if ((GetHeadingRad() - g_HeadingHome) > DEADBAND_ANGLE){
+  Serial.print(g_HeadingHome);
+  Serial.print("\t |");
+  Serial.println(GetHeadingRad());
+  if ((g_HeadingHome - GetHeadingRad()) < -1 * DEADBAND_ANGLE){
+    Serial.print("left");
     MoveLeft(8);
-  } else if ((GetHeadingRad() - g_HeadingHome) < DEADBAND_ANGLE) {
+  } else if ((g_HeadingHome - GetHeadingRad()) > DEADBAND_ANGLE) {
+        Serial.print("right");
     MoveRight(8);
   } else {
+        Serial.print("forwards \n");
     MoveForward(8);
   }
 
@@ -64,6 +70,16 @@ void CalcPos(void)
 void CalcHome(void)
 {
   g_DistanceHome = sqrt(g_XPos * g_XPos + g_YPos * g_YPos);
-  g_HeadingHome = atan2(-g_YPos, -g_XPos);
+
+  if (g_YPos > 0 & g_XPos > 0) {
+    g_HeadingHome = atan((-g_YPos / -g_XPos) + PI) + PI;
+  } else if (g_YPos > 0 & g_XPos < 0) {
+    g_HeadingHome = atan((-g_YPos / -g_XPos) + PI);
+  } else if  (g_YPos < 0 & g_XPos > 0) {
+    g_HeadingHome = atan((-g_YPos / -g_XPos)) + PI;
+  } else {
+      g_HeadingHome = atan2(-g_YPos, -g_XPos);
+  }
+
 }
 
