@@ -89,12 +89,14 @@ void MoveLeft(uint8_t speed)
 {
   g_rightMotorSpeed = 1500 - (450 * speed)/ 10;
   g_leftMotorSpeed = 1500 - (450 * speed)/ 10;
+  g_combineMotorSpeed = 1500 + (450 * speed) / 10;
 }
 
 void MoveRight(uint8_t speed)
 {
   g_rightMotorSpeed = 1500 + (450 * speed)/ 10;
   g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
+  g_combineMotorSpeed = 1500 + (450 * speed) / 10;
 }
 
 void encoderSetUp(void)
