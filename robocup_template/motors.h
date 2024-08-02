@@ -24,9 +24,9 @@ void set_motor(void);
 
 void MoveForward(uint8_t speed);
 
-void MoveLeft(uint8_t speed);
+void TurnLeft(uint8_t speed);
 
-void MoveRight(uint8_t speed);
+void TurnRight(uint8_t speed);
 
 void encoderSetUp(void);
 

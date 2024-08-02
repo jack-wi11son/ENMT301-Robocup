@@ -12,6 +12,7 @@
 #include "sensors.h"
 #include "motors.h"
 #include "return_to_base.h"
+#include "smartmove.h"
 
 #include <stdint.h>
 #include <math.h>
@@ -62,21 +63,7 @@ void runStateMachine(void)
   }
 }
 
-/*
-*Moves forward at full speed and avoids obstacles. moves into free space 
-*/
-void MoveForwardAvoid(void)
-{
-  if ((TofcentreValue() < 500) | (TofleftValue() < 100) | (TofrightValue() < 100)) {
-    if (TofleftValue() > TofrightValue()) {
-      MoveRight(10);
-    } else {
-      MoveLeft(10);
-    }
-  } else {
-    MoveForward(10);
-  }
-}
+
 
 
 

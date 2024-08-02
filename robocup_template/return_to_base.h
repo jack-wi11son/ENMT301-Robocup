@@ -17,8 +17,6 @@ void detect_base();
 // Unload weights in home base
 void unload_weights();
 
-void CalcPos(void);
-
 void CalcHome(void);
 
 int32_t GetDisHome(void);

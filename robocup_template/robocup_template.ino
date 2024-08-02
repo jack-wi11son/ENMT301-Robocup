@@ -23,6 +23,7 @@
 // #include "weight_collection.h"
 #include "return_to_base.h" 
 #include "finite_state_machine.h"
+#include "smartmove.h"
 
 //**********************************************************************************
 // Local Definitions

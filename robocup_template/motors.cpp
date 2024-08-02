@@ -85,13 +85,13 @@ void MoveForward(uint8_t speed)
 }
 
 /**/
-void MoveLeft(uint8_t speed)
+void TurnLeft(uint8_t speed)
 {
   g_rightMotorSpeed = 1500 - (450 * speed)/ 10;
   g_leftMotorSpeed = 1500 - (450 * speed)/ 10;
 }
 
-void MoveRight(uint8_t speed)
+void TurnRight(uint8_t speed)
 {
   g_rightMotorSpeed = 1500 + (450 * speed)/ 10;
   g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
