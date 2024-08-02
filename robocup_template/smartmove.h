@@ -13,9 +13,9 @@ void CalcPos(void);
 
 int GetXPos(void);
 
-int GetYPos(void)
+int GetYPos(void);
 
-void MoveForwardAvoid(void);
+void MoveForwardAvoid(int speed);
 
 
 #endif /* SMARTMOVE_H_ */

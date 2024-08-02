@@ -44,7 +44,7 @@ void runStateMachine(void)
       break;
     case SEARCHING:
       // printf("High level");
-      MoveForwardAvoid();
+      MoveForwardAvoid(10);
       // Serial.println(GetOdom());
       if (GetOdom() > 1000) {
         g_CurrentState = RETURNHOME;

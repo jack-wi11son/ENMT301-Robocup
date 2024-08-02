@@ -11,6 +11,8 @@
 #include "motors.h"
 #include "Arduino.h"
 
+#define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to
+
 //postion globals in mm
 int32_t g_XPos = 0;
 int32_t g_YPos = 0;
@@ -41,42 +43,48 @@ int GetYPos(void)
 /*
 *Moves forward at full speed and avoids obstacles. moves into free space 
 */
-void MoveForwardAvoid(void)
+void MoveForwardAvoid(int speed)
 {
   if ((TofcentreValue() < 500) | (TofleftValue() < 100) | (TofrightValue() < 100)) {
     if (TofleftValue() > TofrightValue()) {
-      TurnRight(10);
+      TurnRight(speed);
     } else {
-      TurnLeft(10);
+      TurnLeft(speed);
     }
   } else {
-    MoveForward(10);
+    MoveForward(speed);
   }
 }
 
 void MoveTo(int xPos, int yPos, int speed)
 {
-  g_DistanceHome = sqrt(XPos * XPos + YPos * YPos);
+  int deltaX = (xPos - g_XPos);
+  int deltaY = (yPos - g_YPos);
 
-  if ((YPos > 0) & (XPos > 0)) {
-    g_HeadingHome = atan((-YPos / -XPos) + PI) + PI;
-  } else if ((YPos > 0) & (XPos < 0)) {
-    g_HeadingHome = atan((-YPos / -XPos) + PI);
-  } else if  ((YPos < 0) & (XPos > 0)) {
-    g_HeadingHome = atan((-YPos / -XPos)) + PI;
-  } else {
-      g_HeadingHome = atan2(-YPos, -XPos);
-  }
+  float Distance = sqrt(deltaX * deltaX + deltaY * deltaY);
+  if (Distance > 20){
+    float Heading;
+
+    if ((deltaY > 0) & (deltaX > 0)) {
+      Heading = atan((deltaY / deltaX) + PI) + PI;
+    } else if ((deltaY > 0) & (deltaX < 0)) {
+      Heading = atan((deltaY / deltaX) + PI);
+    } else if  ((deltaY < 0) & (deltaX > 0)) {
+      Heading = atan((deltaY / deltaX)) + PI;
+    } else {
+        Heading = atan2(deltaY, deltaX);
+    }
 
 
-  if ((g_HeadingHome - GetHeadingRad()) < -1 * DEADBAND_ANGLE){
-    Serial.print("left");
-    TurnLeft(speed);
-  } else if ((g_HeadingHome - GetHeadingRad()) > DEADBAND_ANGLE) {
-        Serial.print("right");
-    TurnRight(speed);
-  } else {
-        Serial.print("forwards \n");
-    MoveForward(speed);
+    if ((Heading - GetHeadingRad()) < -1 * DEADBAND_ANGLE){
+      Serial.print("left");
+      TurnLeft(speed);
+    } else if ((Heading - GetHeadingRad()) > DEADBAND_ANGLE) {
+          Serial.print("right");
+      TurnRight(speed);
+    } else {
+          Serial.print("forwards \n");
+      MoveForwardAvoid(speed);
+    }
   }
 }

@@ -54,7 +54,7 @@ void unload_weights(/* Parameters */){
 void CalcHome(void)
 {
   int XPos = GetXPos();
-  int YPos = GetYPos():
+  int YPos = GetYPos();
 
   g_DistanceHome = sqrt(XPos * XPos + YPos * YPos);
 
