@@ -17,5 +17,7 @@ int GetYPos(void);
 
 void MoveForwardAvoid(int speed);
 
+void MoveTo(int xPos, int yPos, int speed);
+
 
 #endif /* SMARTMOVE_H_ */

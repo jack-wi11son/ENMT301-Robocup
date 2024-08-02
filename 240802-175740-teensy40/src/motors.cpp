@@ -84,6 +84,12 @@ void MoveForward(uint8_t speed)
   g_combineMotorSpeed = 1500 + (450 * speed) / 10;
 }
 
+void MoveBackward(uint8_t speed)
+{
+  g_rightMotorSpeed = 1500 + (450 * speed)/ 10;
+  g_leftMotorSpeed = 1500 - (450 * speed)/ 10;
+}
+
 /**/
 void TurnLeft(uint8_t speed)
 {

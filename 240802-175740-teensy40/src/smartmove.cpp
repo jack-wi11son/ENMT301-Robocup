@@ -12,6 +12,7 @@
 #include "Arduino.h"
 
 #define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to
+#define STUCK_THRESHOLD 400
 
 //postion globals in mm
 int32_t g_XPos = 0;
@@ -46,6 +47,9 @@ int GetYPos(void)
 void MoveForwardAvoid(int speed)
 {
   if ((TofcentreValue() < 500) | (TofleftValue() < 100) | (TofrightValue() < 100)) {
+if (TofleftValue() < STUCK_THRESHOLD && TofcentreValue() < STUCK_THRESHOLD && TofrightValue() < STUCK_THRESHOLD) {
+      MoveBackward(speed); 
+    } else
     if (TofleftValue() > TofrightValue()) {
       TurnRight(speed);
     } else {
@@ -62,28 +66,24 @@ void MoveTo(int xPos, int yPos, int speed)
   int deltaY = (yPos - g_YPos);
 
   float Distance = sqrt(deltaX * deltaX + deltaY * deltaY);
-  if (Distance > 20){
-    float Heading;
+  if (Distance > 20.0) {
 
-    if ((deltaY > 0) & (deltaX > 0)) {
-      Heading = atan((deltaY / deltaX) + PI) + PI;
-    } else if ((deltaY > 0) & (deltaX < 0)) {
-      Heading = atan((deltaY / deltaX) + PI);
-    } else if  ((deltaY < 0) & (deltaX > 0)) {
-      Heading = atan((deltaY / deltaX)) + PI;
-    } else {
-        Heading = atan2(deltaY, deltaX);
-    }
+    float Heading = atan2(deltaY, deltaX);
 
+    float currentHeading = GetHeadingRad();
 
-    if ((Heading - GetHeadingRad()) < -1 * DEADBAND_ANGLE){
-      Serial.print("left");
+    float headingDifference = Heading - currentHeading;
+    if (headingDifference > PI) headingDifference -= 2 * PI;
+    if (headingDifference < -PI) headingDifference += 2 * PI;
+
+    if (headingDifference < -DEADBAND_ANGLE) {
+      Serial.print("left\n");
       TurnLeft(speed);
-    } else if ((Heading - GetHeadingRad()) > DEADBAND_ANGLE) {
-          Serial.print("right");
+    } else if (headingDifference > DEADBAND_ANGLE) {
+      Serial.print("right\n");
       TurnRight(speed);
     } else {
-          Serial.print("forwards \n");
+      Serial.print("forwards\n");
       MoveForwardAvoid(speed);
     }
   }

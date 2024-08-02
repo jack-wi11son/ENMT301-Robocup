@@ -28,14 +28,6 @@ uint16_t BNO055_SAMPLERATE_DELAY_MS = 100;
 //                                   id, address
 Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28);
 
-// Local definitions
-//#define 
- 
-// /*
-// * for encoder interrupts
-// */
-// attachInterrupt(digitalPinToInterrupt(2), doEncoder1A, CHANGE);  //Set up an interrupt for each encoder
-// attachInterrupt(digitalPinToInterrupt(4), doEncoder2A, CHANGE);
 
 //globals for IMU DATA
 float g_headingDeg;
@@ -248,5 +240,5 @@ float GetHeadingDeg(void)
 
 float GetHeadingRad(void)
 {
-  return (g_headingDeg * 3.141592654 / 180);
+  return (g_headingDeg * PI / 180);
 }
