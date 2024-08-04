@@ -22,7 +22,7 @@
 #include "sensors.h"
 // #include "weight_collection.h"
 #include "return_to_base.h" 
-// #include "finite_state_machine.h"
+#include "finite_state_machine.h"
 #include "smartmove.h"
 
 //**********************************************************************************
@@ -87,19 +87,6 @@
 // Serial deffinitions
 #define BAUD_RATE 115200
 
-// how long till it goes home
-enum states {
-  START,
-  HOME,
-  SEARCHING,
-  WEIGHTCOLLECTED,
-  RETURNHOME,
-};
-
-#define RUN_TIME 1000*30
-
-enum states g_CurrentState;
-
 
 //**********************************************************************************
 // Function Definitions
@@ -107,7 +94,6 @@ enum states g_CurrentState;
 void pin_init();
 void robot_init();
 void task_init();
-void runStateMachine(); 
 
 
 //**********************************************************************************
@@ -187,46 +173,8 @@ void pin_init(){
 //**********************************************************************************
 void robot_init() {
     Serial.println("Robot is ready \n");
-    g_CurrentState = START;
 }
 
-void runStateMachine(void) 
-{
-  if (millis() > RUN_TIME) {
-    g_CurrentState = RETURNHOME;
-  }
-
-  switch (g_CurrentState) {
-    case START:
-      // Serial.println("Start State \n");
-      if (1) {
-        g_CurrentState = SEARCHING;
-      }
-      break;
-    case HOME:
-      // printf("Medium level");
-      MoveForward(0);
-      break;
-    case SEARCHING:
-      // printf("High level");
-      // MoveForwardAvoid(10);
-      // // Serial.println(GetOdom());
-      // if (GetOdom() > 1000) {
-      //   g_CurrentState = RETURNHOME;
-      // }
-
-      MoveForwardAvoid(10);
-      
-      break;
-    case WEIGHTCOLLECTED:
-      // printf("High level");
-      break;
-    case RETURNHOME:
-      // printf("High level");
-      MoveTo(0,0,10);
-      break;
-  }
-}
 
 
 

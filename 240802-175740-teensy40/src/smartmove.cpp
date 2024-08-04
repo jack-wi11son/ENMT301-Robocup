@@ -14,12 +14,25 @@
 #define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to
 #define STUCK_THRESHOLD 400
 
+//obstacles thressholds 
+#define OBSTACLE_THRESHOLD 800
+#define OBSTACLE_LEFT_THRESHOLD 500
+#define OBSTACLE_RIGHT_THRESHOLD 500
+
+#define MOVED_THRESHOLD 100
+
 //postion globals in mm
 int32_t g_XPos = 0;
 int32_t g_YPos = 0;
 int32_t g_LastOdom = 0;
 float g_lastHeading = 0;
 
+// globals for obstacle avoidance
+bool g_obstacle = false;
+bool g_obstacleRight = false;
+bool g_obstacleLeft = false;
+bool f_LeftAvoid = false;
+bool f_RightAvoid = false;
 
 void CalcPos(void)
 {
@@ -41,12 +54,21 @@ int GetYPos(void)
   return g_YPos;
 }
 
+void CheckObstacles(void)
+{
+  g_obstacle = (TofcentreValue() < OBSTACLE_THRESHOLD);
+
+  g_obstacleLeft = (TofleftValue() < OBSTACLE_LEFT_THRESHOLD);
+
+  g_obstacleRight = (TofrightValue() < OBSTACLE_RIGHT_THRESHOLD);
+}
+
 /*
 *Moves forward at full speed and avoids obstacles. moves into free space 
 */
 void MoveForwardAvoid(int speed)
 {
-  if ((TofcentreValue() < 500) | (TofleftValue() < 100) | (TofrightValue() < 100)) {
+  if ((TofcentreValue() < 800) | (TofleftValue() < 100) | (TofrightValue() < 100)) {
 if (TofleftValue() < STUCK_THRESHOLD && TofcentreValue() < STUCK_THRESHOLD && TofrightValue() < STUCK_THRESHOLD) {
       MoveBackward(speed); 
     } else
@@ -60,13 +82,13 @@ if (TofleftValue() < STUCK_THRESHOLD && TofcentreValue() < STUCK_THRESHOLD && To
   }
 }
 
-void MoveTo(int xPos, int yPos, int speed)
+int MoveTo(int xPos, int yPos, int speed)
 {
   int deltaX = (xPos - g_XPos);
   int deltaY = (yPos - g_YPos);
 
   float Distance = sqrt(deltaX * deltaX + deltaY * deltaY);
-  if (Distance > 20.0) {
+  if (Distance > MOVED_THRESHOLD) { 
 
     float Heading = atan2(deltaY, deltaX);
 
@@ -76,15 +98,47 @@ void MoveTo(int xPos, int yPos, int speed)
     if (headingDifference > PI) headingDifference -= 2 * PI;
     if (headingDifference < -PI) headingDifference += 2 * PI;
 
-    if (headingDifference < -DEADBAND_ANGLE) {
-      Serial.print("left\n");
-      TurnLeft(speed);
-    } else if (headingDifference > DEADBAND_ANGLE) {
-      Serial.print("right\n");
-      TurnRight(speed);
+    CheckObstacles();
+
+    // decides which way to turn based on most free space adn voids obstacles
+    if (g_obstacle || g_obstacleLeft || g_obstacleRight) {
+      if (TofleftValue() > TofrightValue()) {
+        f_RightAvoid = true;
+      } else {
+        f_LeftAvoid = true;
+      }
+      if (g_obstacleLeft) {
+        if (g_obstacle) {
+          TurnRight(speed);
+        } else
+        {
+          MoveForward(speed);
+        }
+      } else if (g_obstacleRight)
+      {
+        if (g_obstacle) {
+          TurnLeft(speed);
+        } else
+        {
+          MoveForward(speed);
+        }
+      }
     } else {
-      Serial.print("forwards\n");
-      MoveForwardAvoid(speed);
+      if (headingDifference < -DEADBAND_ANGLE) {
+        Serial.print("left\n");
+        TurnLeft(speed);
+      } else if (headingDifference > DEADBAND_ANGLE) {
+        Serial.print("right\n");
+        TurnRight(speed);
+      } else {
+        Serial.print("forwards\n");
+        MoveForward(speed);
+      }
     }
+    return 0;
+  } else
+  {
+    return 1;
   }
+  
 }
