@@ -42,13 +42,7 @@ void runStateMachine(void)
       MoveForward(0);
       break;
     case SEARCHING:
-      // printf("High level");
-      // MoveForwardAvoid(10);
-      // // Serial.println(GetOdom());
-      // if (GetOdom() > 1000) {
-      //   g_CurrentState = RETURNHOME;
-      // }
-
+      
       MoveForwardAvoid(10);
       
       break;
