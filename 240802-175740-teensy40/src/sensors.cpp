@@ -268,7 +268,7 @@ void UltrasoundSetup(void)
 }
 
 void UltrasoundLoop(void)
-{   
+{
   long durationA, durationB, Acm, Bcm;
  
   // The sensor is triggered by a HIGH pulse of 10 or more microseconds.
@@ -299,6 +299,10 @@ void UltrasoundLoop(void)
   g_ultrsoundLeft = Acm;
   g_ultrasoundRight = Bcm;
 
+ // Serial.print(Acm);
+ // Serial.print(" ");
+ // Serial.print(Bcm);
+ // Serial.print(" ");
 }
  
 int GetUltrasoundLeft(void) {
