@@ -35,6 +35,9 @@ const int AechoPin = 33;
 const int BtrigPin = 30;
 const int BechoPin = 31;
 
+int g_ultrsoundLeft;
+int g_ultrasoundRight;
+
 //globals for IMU DATA
 float g_headingDeg;
 
@@ -249,9 +252,9 @@ float GetHeadingRad(void)
   return (g_headingDeg * PI / 180);
 }
 
-long microsecondsToCentimeters(long microseconds)
+long microsecondsToMillimeters(long microseconds)
 {
-  return microseconds / 29 / 2;
+  return microseconds / 29 / 2 * 10;
 } 
 
 void UltrasoundSetup(void) 
@@ -266,7 +269,11 @@ void UltrasoundSetup(void)
 
 void UltrasoundLoop(void)
 {
-  long durationA,durationB, Acm,Bcm;
+  sensors_event_t ultrasoundData;
+  bno.getEvent(&ultrasoundData, Adafruit_::);
+  g_ultrasoundDist = ultrasoundData.orientation.x;
+    
+  long durationA, durationB, Acm, Bcm;
  
   // The sensor is triggered by a HIGH pulse of 10 or more microseconds.
   // Give a short LOW pulse beforehand to ensure a clean HIGH pulse:
@@ -290,13 +297,18 @@ void UltrasoundLoop(void)
   
  
   // convert the time into a distance
-  Acm = microsecondsToCentimeters(durationA);
-  Bcm = microsecondsToCentimeters(durationB);
-  Serial.print(Acm);
-  Serial.print(" ");
-  Serial.print(Bcm);
-  Serial.println();
-  delay(100);
+  Acm = microsecondsToMillimeters(durationA);
+  Bcm = microsecondsToMillimeters(durationB);
+
+  g_ultrsoundLeft = Acm;
+  g_ultrasoundRight = Bcm;
+
 }
  
- 
+int GetUltrasoundLeft(void) {
+  return g_ultrsoundLeft;
+}
+
+int GetUltrasoundRight(void) {
+  return g_ultrsoundRight;
+}
