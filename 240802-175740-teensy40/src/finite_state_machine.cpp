@@ -42,14 +42,8 @@ void runStateMachine(void)
       MoveForward(0);
       break;
     case SEARCHING:
-      // printf("High level");
-      // MoveForwardAvoid(10);
-      // // Serial.println(GetOdom());
-      // if (GetOdom() > 1000) {
-      //   g_CurrentState = RETURNHOME;
-      // }
-
-      MoveTo(0,2000,10);
+      
+      MoveForwardAvoid(10);
       
       break;
     case WEIGHTCOLLECTED:

@@ -51,4 +51,10 @@ float GetHeadingDeg(void);
 
 float GetHeadingRad(void);
 
+long microsecondsToCentimeters(long microseconds);
+
+void UltrasoundSetup(void);
+
+void UltrasoundLoop(void);
+
 #endif /* SENSORS_H_ */

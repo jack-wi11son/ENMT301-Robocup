@@ -51,6 +51,7 @@
 #define POS_TASK_PERIOD                     100
 #define HOME_VECTOR_TASK_PERIOD             100
 #define ODOMETRY_TASK_PERIOD                40
+#define PRINT_ULTRASOUND_TASK_PERIOD        80
 
 
 
@@ -78,6 +79,7 @@
 #define POS_NUM_EXECUTE                    -1
 #define HOME_VECTOR_NUM_EXECUTE            -1
 #define ODOMETRY_NUM_EXECUTE               -1
+#define PRINT_ULTRASOUND_NUM_EXECUTE       -1
 
 
 // Pin deffinitions
@@ -110,6 +112,7 @@ void task_init();
 // Task tSensor_average(SENSOR_AVERAGE_PERIOD,      SENSOR_AVERAGE_NUM_EXECUTE,      &sensor_average);
 Task tPrintTofserial(PRINT_TOF_SERIAL_TASK_PERIOD, PRINT_TOF_SERIAL_NUM_EXECUTE,  &PrintTofSerial);
 Task tPrintEncoderSerial(PRINT_ENCODER_SERIAL_TASK_PERIOD, PRINT_ENCODER_SERIAL_NUM_EXECUTE, &printEncoderSerial);
+Task tPrintUltrasound(PRINT_ULTRASOUND_TASK_PERIOD, PRINT_ULTRASOUND_NUM_EXECUTE, &UltrasoundLoop);
 
 // Task to set the motor speeds and direction
 Task tSet_motor(SET_MOTOR_TASK_PERIOD, SET_MOTOR_TASK_NUM_EXECUTE,  &set_motor);
@@ -153,6 +156,7 @@ void setup() {
   IMUsetup();
   task_init();
   robot_init();
+  UltrasoundSetup();
  
 }
 
@@ -206,6 +210,7 @@ void task_init() {
   taskManager.addTask(tOdomReading);
   taskManager.addTask(tCalcPos);
   taskManager.addTask(tCalcHome);
+  taskManager.addTask(tPrintUltrasound);
 
 
 
@@ -229,6 +234,8 @@ void task_init() {
   tOdomReading.enable();
   tCalcPos.enable();
   tCalcHome.enable();
+  tPrintUltrasound.enable();
+
 
  Serial.println("Tasks have been initialised \n");
 }
