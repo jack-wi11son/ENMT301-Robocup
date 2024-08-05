@@ -28,6 +28,12 @@ uint16_t BNO055_SAMPLERATE_DELAY_MS = 100;
 //                                   id, address
 Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28);
 
+// Ultrasound sensor pins
+const int AtrigPin = 32;
+const int AechoPin = 33;
+
+const int BtrigPin = 30;
+const int BechoPin = 31;
 
 //globals for IMU DATA
 float g_headingDeg;
@@ -242,3 +248,55 @@ float GetHeadingRad(void)
 {
   return (g_headingDeg * PI / 180);
 }
+
+long microsecondsToCentimeters(long microseconds)
+{
+  return microseconds / 29 / 2;
+} 
+
+void UltrasoundSetup(void) 
+{  
+  pinMode(AtrigPin, OUTPUT);            //Setup ultrasound pins
+  pinMode(AechoPin, INPUT);
+
+  pinMode(BtrigPin, OUTPUT);            //Setup ultrasound pins
+  pinMode(BechoPin, INPUT);
+                   // initialize serial communication:
+}
+
+void UltrasoundLoop(void)
+{
+  long durationA,durationB, Acm,Bcm;
+ 
+  // The sensor is triggered by a HIGH pulse of 10 or more microseconds.
+  // Give a short LOW pulse beforehand to ensure a clean HIGH pulse:
+  digitalWrite(AtrigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(AtrigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(AtrigPin, LOW);
+ 
+  // Read the signal from the sensor: a HIGH pulse whose
+  // duration is the time (in microseconds) from the sending
+  // of the ping to the reception of its echo off of an object.
+  durationA = pulseIn(AechoPin, HIGH);
+
+  digitalWrite(BtrigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(BtrigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(BtrigPin, LOW);
+  durationB = pulseIn(BechoPin, HIGH);
+  
+ 
+  // convert the time into a distance
+  Acm = microsecondsToCentimeters(durationA);
+  Bcm = microsecondsToCentimeters(durationB);
+  Serial.print(Acm);
+  Serial.print(" ");
+  Serial.print(Bcm);
+  Serial.println();
+  delay(100);
+}
+ 
+ 
