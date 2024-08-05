@@ -101,26 +101,35 @@ int MoveTo(int xPos, int yPos, int speed)
     CheckObstacles();
 
     // decides which way to turn based on most free space adn voids obstacles
-    if (g_obstacle || g_obstacleLeft || g_obstacleRight) {
-      if (TofleftValue() > TofrightValue()) {
-        f_RightAvoid = true;
-      } else {
-        f_LeftAvoid = true;
-      }
-      if (g_obstacleLeft) {
+    if (g_obstacle || g_obstacleLeft || g_obstacleRight || f_LeftAvoid || f_RightAvoid) {
+      if (!f_LeftAvoid || !f_RightAvoid) {
+        if (TofleftValue() > TofrightValue()) {
+          f_RightAvoid = true;
+        } else {
+          f_LeftAvoid = true;
+        }
+      } else if (f_LeftAvoid) {
         if (g_obstacle) {
           TurnRight(speed);
         } else
         {
           MoveForward(speed);
+          if (!g_obstacleLeft){
+            f_LeftAvoid = false;
+          }
         }
-      } else if (g_obstacleRight)
+      } else if (f_RightAvoid)
       {
         if (g_obstacle) {
           TurnLeft(speed);
         } else
         {
           MoveForward(speed);
+          if (!g_obstacleRight)
+          {
+            f_RightAvoid = false;
+          }
+          
         }
       }
     } else {
