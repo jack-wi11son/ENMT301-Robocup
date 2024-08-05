@@ -129,7 +129,6 @@ int MoveTo(int xPos, int yPos, int speed)
           {
             f_RightAvoid = false;
           }
-          
         }
       }
     } else {

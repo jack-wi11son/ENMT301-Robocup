@@ -293,10 +293,10 @@ void UltrasoundLoop(void)
   Acm = microsecondsToCentimeters(durationA);
   Bcm = microsecondsToCentimeters(durationB);
   Serial.print(Acm);
-  Serial.print(" ");
+  Serial.print("test ");
   Serial.print(Bcm);
   Serial.println();
-  delay(100);
+  // delay(100);
 }
  
  
