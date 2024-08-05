@@ -26,9 +26,9 @@ int g_moved = 0;
 
 void runStateMachine(void) 
 {
-  if (millis() > RUN_TIME) {
-    g_CurrentState = RETURNHOME;
-  }
+  // if (millis() > RUN_TIME) {
+  //   g_CurrentState = RETURNHOME;
+  // }
 
   switch (g_CurrentState) {
     case START:

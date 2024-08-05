@@ -227,7 +227,7 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
-  tPrintTofserial.enable();
+  //tPrintTofserial.enable();
   trunStateMachine.enable();
   tPrintEncoderSerial.enable();
   tImuRefresh.enable();

@@ -57,4 +57,8 @@ void UltrasoundSetup(void);
 
 void UltrasoundLoop(void);
 
+int GetUltrasoundLeft(void)
+
+int GetUltrasoundRight(void);
+
 #endif /* SENSORS_H_ */
