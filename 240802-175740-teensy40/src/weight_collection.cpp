@@ -8,12 +8,16 @@
 
 #include "weight_collection.h"
 #include "Arduino.h"
+#include "sensors.h"
 
 void weight_scan(/* whatever parameters */) 
 {
   /* Use sensors to search for weights,
    * Switch to WEIGHT_FOUND state if a weight is found   */
    Serial.println("Looking for weights \n");
+
+  // if (TofcentreValue() - (GetUltrasoundLeft() + 110) 
+
 }
 
 

@@ -57,7 +57,7 @@ void UltrasoundSetup(void);
 
 void UltrasoundLoop(void);
 
-int GetUltrasoundLeft(void)
+int GetUltrasoundLeft(void);
 
 int GetUltrasoundRight(void);
 

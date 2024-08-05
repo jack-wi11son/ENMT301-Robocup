@@ -269,10 +269,6 @@ void UltrasoundSetup(void)
 
 void UltrasoundLoop(void)
 {
-  sensors_event_t ultrasoundData;
-  bno.getEvent(&ultrasoundData, Adafruit_::);
-  g_ultrasoundDist = ultrasoundData.orientation.x;
-    
   long durationA, durationB, Acm, Bcm;
  
   // The sensor is triggered by a HIGH pulse of 10 or more microseconds.
@@ -303,6 +299,10 @@ void UltrasoundLoop(void)
   g_ultrsoundLeft = Acm;
   g_ultrasoundRight = Bcm;
 
+ // Serial.print(Acm);
+ // Serial.print(" ");
+ // Serial.print(Bcm);
+ // Serial.print(" ");
 }
  
 int GetUltrasoundLeft(void) {
@@ -310,5 +310,5 @@ int GetUltrasoundLeft(void) {
 }
 
 int GetUltrasoundRight(void) {
-  return g_ultrsoundRight;
+  return g_ultrasoundRight;
 }
