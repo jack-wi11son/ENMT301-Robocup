@@ -20,7 +20,7 @@
 // Custom headers
 #include "motors.h"
 #include "sensors.h"
-// #include "weight_collection.h"
+#include "weight_collection.h"
 #include "return_to_base.h" 
 #include "finite_state_machine.h"
 #include "smartmove.h"
@@ -51,7 +51,8 @@
 #define POS_TASK_PERIOD                     100
 #define HOME_VECTOR_TASK_PERIOD             100
 #define ODOMETRY_TASK_PERIOD                40
-#define PRINT_ULTRASOUND_TASK_PERIOD        80
+#define PRINT_ULTRASOUND_TASK_PERIOD        120
+#define PRINT_WEIGHT_SCAN_TASK_PERIOD       120
 
 
 
@@ -80,6 +81,7 @@
 #define HOME_VECTOR_NUM_EXECUTE            -1
 #define ODOMETRY_NUM_EXECUTE               -1
 #define PRINT_ULTRASOUND_NUM_EXECUTE       -1
+#define PRINT_WEIGHT_SCAN_NUM_EXECUTE      -1
 
 
 // Pin deffinitions
@@ -136,6 +138,7 @@ Task tCalcHome(HOME_VECTOR_TASK_PERIOD, HOME_VECTOR_NUM_EXECUTE, &CalcHome);
 Task trunStateMachine(RUN_FINITE_STATE_TASK_PERIOD, RUN_FINITE_STATE_NUM_EXECUTE, &runStateMachine);
 
 Task tImuRefresh(IMU_TASK_PERIOD, IMU_NUM_EXECUTE, &IMUloop);
+Task tWeightScan(PRINT_WEIGHT_SCAN_TASK_PERIOD, PRINT_WEIGHT_SCAN_NUM_EXECUTE, &weight_scan);
 
 
 
@@ -211,6 +214,7 @@ void task_init() {
   taskManager.addTask(tCalcPos);
   taskManager.addTask(tCalcHome);
   taskManager.addTask(tPrintUltrasound);
+  taskManager.addTask(tWeightScan);
 
 
 
@@ -227,14 +231,15 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
-//  tPrintTofserial.enable();
+  tPrintTofserial.enable();
   trunStateMachine.enable();
   tPrintEncoderSerial.enable();
   tImuRefresh.enable();
   tOdomReading.enable();
   tCalcPos.enable();
   tCalcHome.enable();
- // tPrintUltrasound.enable();
+  tPrintUltrasound.enable();
+  tWeightScan.enable();
 
 
  Serial.println("Tasks have been initialised \n");
