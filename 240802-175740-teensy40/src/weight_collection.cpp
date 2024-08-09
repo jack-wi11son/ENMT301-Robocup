@@ -10,8 +10,13 @@
 #include "Arduino.h"
 #include "sensors.h"
 
+
+#define MAX_ULTRASOUND_DIST 4000
+#define WEIGHT_DETECTED_THRESHOLD 200
+#define TOF_WALL_THRESHOLD 400
+
 bool isWeightDetected = false;
-int max_ultrasound_dist = 4000;
+
 
 void weight_scan(/* whatever parameters */) 
 {
@@ -22,17 +27,35 @@ void weight_scan(/* whatever parameters */)
   } else {
     Serial.println("no weight detected\n");
   }
+  Serial.print(GetUltrasoundLeft());
+  Serial.print("\t");
+  Serial.println(GetUltrasoundRight());
+  
 
+  // if (GetUltrasoundLeft() < MAX_ULTRASOUND_DIST && GetUltrasoundRight() < MAX_ULTRASOUND_DIST) {
+  //   if (GetUltrasoundLeft() > 169 && GetUltrasoundRight() > 169) {
+  //     if (TofcentreValue() > GetUltrasoundLeft() + 110 && TofcentreValue() > GetUltrasoundRight() + 150) {
+  //     isWeightDetected = true;
+  //     }
+  //   } else if ((GetUltrasoundLeft() > 169) ^ (GetUltrasoundRight() > 169)) {
+  //     isWeightDetected = true;
+  //   }
+  // } 
 
-  if (GetUltrasoundLeft() < max_ultrasound_dist && GetUltrasoundRight() < max_ultrasound_dist) {
-    if (GetUltrasoundLeft() > 169 && GetUltrasoundRight() > 169) {
-      if (TofcentreValue() > GetUltrasoundLeft() + 110 && TofcentreValue() > GetUltrasoundRight() + 150) {
-      isWeightDetected = true;
-      }
-    } else if ((GetUltrasoundLeft() > 169) ^ (GetUltrasoundRight() > 169)) {
-      isWeightDetected = true;
-    }
-  } 
+  if ((GetUltrasoundLeft() < WEIGHT_DETECTED_THRESHOLD) &&
+      (GetUltrasoundRight() < WEIGHT_DETECTED_THRESHOLD) && 
+      (TofcentreValue() > TOF_WALL_THRESHOLD)) {
+    isWeightDetected = true;
+  } else
+  {
+    isWeightDetected = false;
+  }
+  
+}
+
+bool GetWeightDetection(void)
+{
+  return isWeightDetected;
 }
 
 void collect_weight()

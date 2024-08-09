@@ -6,15 +6,17 @@
   *  state logic */
 
 #include "finite_state_machine.h"
+#include "weight_collection.h"
 #include "sensors.h"
 #include "motors.h"
 #include "smartmove.h"
+#include "Arduino.h"
 
 enum states {
   START,
   HOME,
   SEARCHING,
-  WEIGHTCOLLECTED,
+  WEIGHTCOLLECTION,
   RETURNHOME,
 };
 
@@ -26,9 +28,9 @@ int g_moved = 0;
 
 void runStateMachine(void) 
 {
-  // if (millis() > RUN_TIME) {
-  //   g_CurrentState = RETURNHOME;
-  // }
+  if (millis() > RUN_TIME) {
+    g_CurrentState = RETURNHOME;
+  }
 
   switch (g_CurrentState) {
     case START:
@@ -44,9 +46,12 @@ void runStateMachine(void)
     case SEARCHING:
       
       MoveForwardAvoid(10);
+      if (GetWeightDetection()) {
+        g_CurrentState = WEIGHTCOLLECTION;
+      }
       
       break;
-    case WEIGHTCOLLECTED:
+    case WEIGHTCOLLECTION:
       // printf("High level");
       break;
     case RETURNHOME:

@@ -51,8 +51,8 @@
 #define POS_TASK_PERIOD                     100
 #define HOME_VECTOR_TASK_PERIOD             100
 #define ODOMETRY_TASK_PERIOD                40
-#define PRINT_ULTRASOUND_TASK_PERIOD        120
-#define PRINT_WEIGHT_SCAN_TASK_PERIOD       120
+#define PRINT_ULTRASOUND_TASK_PERIOD        80
+#define PRINT_WEIGHT_SCAN_TASK_PERIOD       500
 
 
 
@@ -231,7 +231,7 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
-  tPrintTofserial.enable();
+  // tPrintTofserial.enable();
   trunStateMachine.enable();
   tPrintEncoderSerial.enable();
   tImuRefresh.enable();

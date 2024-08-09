@@ -15,9 +15,9 @@
 #define STUCK_THRESHOLD 400
 
 //obstacles thressholds 
-#define OBSTACLE_THRESHOLD 800
-#define OBSTACLE_LEFT_THRESHOLD 500
-#define OBSTACLE_RIGHT_THRESHOLD 500
+#define OBSTACLE_THRESHOLD 500 
+#define OBSTACLE_LEFT_THRESHOLD 400
+#define OBSTACLE_RIGHT_THRESHOLD 400
 
 #define MOVED_THRESHOLD 100
 
@@ -68,7 +68,7 @@ void CheckObstacles(void)
 */
 void MoveForwardAvoid(int speed)
 {
-  if ((TofcentreValue() < 800) | (TofleftValue() < 100) | (TofrightValue() < 100)) {
+  if ((TofcentreValue() < 600) | (TofleftValue() < 200) | (TofrightValue() < 200)) {
 if (TofleftValue() < STUCK_THRESHOLD && TofcentreValue() < STUCK_THRESHOLD && TofrightValue() < STUCK_THRESHOLD) {
       MoveBackward(speed); 
     } else
@@ -108,7 +108,8 @@ int MoveTo(int xPos, int yPos, int speed)
         } else {
           f_LeftAvoid = true;
         }
-      } else if (f_LeftAvoid) {
+      } 
+      if (f_LeftAvoid) {
         if (g_obstacle) {
           TurnRight(speed);
         } else
@@ -133,14 +134,11 @@ int MoveTo(int xPos, int yPos, int speed)
       }
     } else {
       if (headingDifference < -DEADBAND_ANGLE) {
-        Serial.print("left\n");
         TurnLeft(speed);
       } else if (headingDifference > DEADBAND_ANGLE) {
-        Serial.print("right\n");
         TurnRight(speed);
       } else {
-        Serial.print("forwards\n");
-        MoveForward(speed);
+        MoveForwardAvoid(speed);
       }
     }
     return 0;
