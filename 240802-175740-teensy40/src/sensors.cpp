@@ -38,6 +38,8 @@ const int BechoPin = 31;
 int g_ultrsoundLeft;
 int g_ultrasoundRight;
 
+#define MAX_ULTRASOUND_DIST 4000
+
 //globals for IMU DATA
 float g_headingDeg;
 
@@ -46,7 +48,6 @@ float g_headingDeg;
 long g_acmbuffer[BUFFER_SIZE];
 long g_bcmbuffer[BUFFER_SIZE];
 int write_index = 0;
-
 
 void TofSensorInit(void){
 
@@ -283,6 +284,12 @@ void UltrasoundLoop(void)
   // convert the time into a distance
   Acm = microsecondsToMillimeters(durationA);
   Bcm = microsecondsToMillimeters(durationB);
+  if (Acm > MAX_ULTRASOUND_DIST) {
+    Acm = MAX_ULTRASOUND_DIST;
+  }
+  if (Bcm > MAX_ULTRASOUND_DIST) {
+    Bcm = MAX_ULTRASOUND_DIST;
+  }
 
   filterData(&Acm, &Bcm);
 

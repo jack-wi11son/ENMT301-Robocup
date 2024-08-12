@@ -14,8 +14,9 @@
 #define MAX_ULTRASOUND_DIST 4000
 #define WEIGHT_DETECTED_THRESHOLD 200
 #define TOF_WALL_THRESHOLD 400
-#define ERROR_THRESHOLD 40
-#define DIST_TOF_ULTRA 110
+#define ERROR_THRESHOLD 15
+#define DIST_TOF_ULTRA 120
+
 
 bool isWeightDetected = false;
 
@@ -43,12 +44,11 @@ void weight_scan(/* whatever parameters */)
   //     isWeightDetected = true;
   //   }
   // } 
-
-  if ((GetUltrasoundLeft() < TofcentreValue() - DIST_TOF_ULTRA) && (GetUltrasoundLeft() < GetUltrasoundRight() + ERROR_THRESHOLD)) {
+  if ((GetUltrasoundLeft() < (TofcentreValue() - DIST_TOF_ULTRA)) && (GetUltrasoundLeft() < (GetUltrasoundRight() + ERROR_THRESHOLD))) {
       isWeightDetected = true;
-  } else if ((GetUltrasoundRight() < TofcentreValue() - DIST_TOF_ULTRA) && (GetUltrasoundRight() < GetUltrasoundLeft() + ERROR_THRESHOLD)) {
+  } else if ((GetUltrasoundRight() < (TofcentreValue() - DIST_TOF_ULTRA)) && (GetUltrasoundRight() < (GetUltrasoundLeft() + ERROR_THRESHOLD))) {
       isWeightDetected = true;
-  } else if ((GetUltrasoundLeft() < TofcentreValue() - DIST_TOF_ULTRA) && (GetUltrasoundRight() < TofcentreValue() - DIST_TOF_ULTRA)) {
+  } else if ((GetUltrasoundLeft() < (TofcentreValue() - DIST_TOF_ULTRA)) && (GetUltrasoundRight() < (TofcentreValue() - DIST_TOF_ULTRA))) {
       isWeightDetected = true;
   } else {
       isWeightDetected = false;

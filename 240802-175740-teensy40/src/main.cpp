@@ -44,14 +44,14 @@
 #define CHECK_WATCHDOG_TASK_PERIOD          40
 #define VICTORY_DANCE_TASK_PERIOD           40
 
-#define PRINT_TOF_SERIAL_TASK_PERIOD        80
+#define PRINT_TOF_SERIAL_TASK_PERIOD        500
 #define RUN_FINITE_STATE_TASK_PERIOD        40
 #define PRINT_ENCODER_SERIAL_TASK_PERIOD    40
 #define IMU_TASK_PERIOD                     40 
 #define POS_TASK_PERIOD                     100
 #define HOME_VECTOR_TASK_PERIOD             100
 #define ODOMETRY_TASK_PERIOD                40
-#define PRINT_ULTRASOUND_TASK_PERIOD        100
+#define PRINT_ULTRASOUND_TASK_PERIOD        500
 #define PRINT_WEIGHT_SCAN_TASK_PERIOD       500
 
 
@@ -231,7 +231,7 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
-  // tPrintTofserial.enable();
+  tPrintTofserial.enable();
   trunStateMachine.enable();
   tPrintEncoderSerial.enable();
   tImuRefresh.enable();
