@@ -61,4 +61,6 @@ int GetUltrasoundLeft(void);
 
 int GetUltrasoundRight(void);
 
+void filterData(long* acm , long* bcm);
+
 #endif /* SENSORS_H_ */
