@@ -28,9 +28,9 @@ int g_moved = 0;
 
 void runStateMachine(void) 
 {
-  if (millis() > RUN_TIME) {
-    g_CurrentState = RETURNHOME;
-  }
+//   if (millis() > RUN_TIME) {
+//     g_CurrentState = RETURNHOME;
+//   }
 
   switch (g_CurrentState) {
     case START:
@@ -54,13 +54,13 @@ void runStateMachine(void)
     case WEIGHTCOLLECTION:
       // printf("High level");
       if (GetWeightDetectionLeft()) {
-        TurnLeft(2);
+        TurnLeft(6);
       }
       if (GetWeightDetectionRight()) {
-        TurnRight(2);
+        TurnRight(6);
       }
       if (GetWeightDetectionCenter()) {
-        MoveForwardAvoid(5);
+        MoveForwardAvoid(6);
       }
       break;
     case RETURNHOME:
