@@ -27,6 +27,12 @@ void weight_scan(/* whatever parameters */);
 
 bool GetWeightDetection(void);
 
+bool GetWeightDetectionLeft(void);
+
+bool GetWeightDetectionRight(void);
+
+bool GetWeightDetectionCenter(void);
+
 void collect_weight();
 
 

@@ -20,7 +20,7 @@ enum states {
   RETURNHOME,
 };
 
-#define RUN_TIME 1000*15
+#define RUN_TIME 1000*60
 
 enum states g_CurrentState = START;
 
@@ -28,9 +28,9 @@ int g_moved = 0;
 
 void runStateMachine(void) 
 {
-  if (millis() > RUN_TIME) {
-    g_CurrentState = RETURNHOME;
-  }
+//   if (millis() > RUN_TIME) {
+//     g_CurrentState = RETURNHOME;
+//   }
 
   switch (g_CurrentState) {
     case START:
@@ -46,13 +46,22 @@ void runStateMachine(void)
     case SEARCHING:
       
       MoveForwardAvoid(10);
-      if (GetWeightDetection()) {
+      if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
         g_CurrentState = WEIGHTCOLLECTION;
-      }
+      } 
       
       break;
     case WEIGHTCOLLECTION:
       // printf("High level");
+      if (GetWeightDetectionLeft()) {
+        TurnLeft(6);
+      }
+      if (GetWeightDetectionRight()) {
+        TurnRight(6);
+      }
+      if (GetWeightDetectionCenter()) {
+        MoveForwardAvoid(6);
+      }
       break;
     case RETURNHOME:
       // printf("High level");
