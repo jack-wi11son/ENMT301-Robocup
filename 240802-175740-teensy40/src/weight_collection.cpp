@@ -73,6 +73,21 @@ bool GetWeightDetection(void)
   return isWeightDetected;
 }
 
+bool GetWeightDetectionLeft(void)
+{
+  return isWeightDetectedLeft;
+}
+
+bool GetWeightDetectionRight(void)
+{
+  return isWeightDetectedRight;
+}
+
+bool GetWeightDetectionCenter(void)
+{
+  return isWeightDetectedCenter;
+}
+
 void collect_weight()
 {
   /* When ready, collect the weight */
