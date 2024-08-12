@@ -14,7 +14,7 @@
 #define MAX_ULTRASOUND_DIST 4000
 #define WEIGHT_DETECTED_THRESHOLD 200
 #define TOF_WALL_THRESHOLD 400
-#define ERROR_THRESHOLD 20
+#define ERROR_THRESHOLD 40
 #define DIST_TOF_ULTRA 110
 
 bool isWeightDetected = false;
@@ -50,6 +50,8 @@ void weight_scan(/* whatever parameters */)
       isWeightDetected = true;
   } else if ((GetUltrasoundLeft() < TofcentreValue() - DIST_TOF_ULTRA) && (GetUltrasoundRight() < TofcentreValue() - DIST_TOF_ULTRA)) {
       isWeightDetected = true;
+  } else {
+      isWeightDetected = false;
   }
 }
 
