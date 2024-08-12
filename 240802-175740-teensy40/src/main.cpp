@@ -51,7 +51,7 @@
 #define POS_TASK_PERIOD                     100
 #define HOME_VECTOR_TASK_PERIOD             100
 #define ODOMETRY_TASK_PERIOD                40
-#define PRINT_ULTRASOUND_TASK_PERIOD        500
+#define PRINT_ULTRASOUND_TASK_PERIOD        100
 #define PRINT_WEIGHT_SCAN_TASK_PERIOD       500
 
 
