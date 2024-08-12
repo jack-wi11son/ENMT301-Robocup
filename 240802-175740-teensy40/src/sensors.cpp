@@ -41,26 +41,12 @@ int g_ultrasoundRight;
 //globals for IMU DATA
 float g_headingDeg;
 
-// Read ultrasonic value
-void read_ultrasonic(void){
-  Serial.println("Ultrasonic value \n");
+//global buffers for ultrasonic filter
+#define BUFFER_SIZE 16
+long g_acmbuffer[BUFFER_SIZE];
+long g_bcmbuffer[BUFFER_SIZE];
+int write_index = 0;
 
-}
-
-// Read infrared value
-void read_infrared(void){
-  Serial.println("Infrared value \n");  
-}
-
-// Read colour sensor value
-void read_colour(void){
-  Serial.println("colour value \n");  
-}
-
-// Pass in data and average the lot
-void sensor_average(void){
-  Serial.println("Averaging the sensors \n");
-}
 
 void TofSensorInit(void){
 
@@ -269,7 +255,9 @@ void UltrasoundSetup(void)
 
 void UltrasoundLoop(void)
 {
-  long durationA, durationB, Acm, Bcm;
+  long durationA, durationB;
+  long Acm;
+  long Bcm;
  
   // The sensor is triggered by a HIGH pulse of 10 or more microseconds.
   // Give a short LOW pulse beforehand to ensure a clean HIGH pulse:
@@ -296,6 +284,8 @@ void UltrasoundLoop(void)
   Acm = microsecondsToMillimeters(durationA);
   Bcm = microsecondsToMillimeters(durationB);
 
+  filterData(&Acm, &Bcm);
+
   g_ultrsoundLeft = Acm;
   g_ultrasoundRight = Bcm;
 }
@@ -306,4 +296,25 @@ int GetUltrasoundLeft(void) {
 
 int GetUltrasoundRight(void) {
   return g_ultrasoundRight;
+}
+
+void filterData(long* acm , long* bcm)
+{
+  g_acmbuffer[write_index] = *acm;
+  g_bcmbuffer[write_index] = *bcm;
+
+  write_index++;
+  if (write_index == BUFFER_SIZE){
+    write_index = 0;
+  }
+  int acmSum = 0;
+  int bcmSum = 0;
+  for (size_t i = 0; i < BUFFER_SIZE; i++)
+  {
+    acmSum += g_acmbuffer[i];
+    bcmSum += g_bcmbuffer[i];
+  }
+
+  *acm = (acmSum / BUFFER_SIZE);
+  *bcm = (bcmSum / BUFFER_SIZE);
 }
