@@ -25,22 +25,43 @@ boolean B_set2 = false;
 static float g_odom = 0;
 static float prevEncoder1;
 static float prevEncoder2;
-
-
 enum PinAssignments {
   encoder1PinA = 2,
   encoder1PinB = 3,
-  
   encoder2PinA = 4,
   encoder2PinB = 5,
 };
 
-Servo leftMotor, rightMotor, combineMotor;
+// Servo gate assignments
+#define BACKGATE_PIN 7
+#define FRONTGATE_PIN 8
+
+#define FRONTCENTRE 1750
+#define FRONTLEFT 1000
+#define FRONTRIGHT 2300
+
+#define BACKOPEN 2150
+#define BACKCLOSED 1650
+
+typedef enum {
+  CENTRE,
+  LEFT,
+  RIGHT,
+  OPEN,
+  CLOSED,
+} GatePos;
+
+GatePos g_FrontGatePOS = CENTRE;
+GatePos g_BackGatePOS = CLOSED;
+
+Servo leftMotor, rightMotor, combineMotor, frontGate, backGate;
 
 void motor_init(void) {
   leftMotor.attach(LEFT_MOTOR_ADDRESS);
   rightMotor.attach(RIGHT_MOTOR_ADDRESS);
   combineMotor.attach(COMBINE_MOTOR_ADDRESS);
+  frontGate.attach(FRONTGATE_PIN);
+  backGate.attach(BACKGATE_PIN);
 }
 
 /* Check whether the speed value to be written is within the maximum
@@ -168,6 +189,51 @@ void OdomReading(void)
 float GetOdom(void)
 {
   return g_odom;
+}
+
+int getFrontGatePOS(void)
+{
+  return g_FrontGatePOS;
+}
+
+void frontGateCentre(void)
+{
+  frontGate.writeMicroseconds(FRONTCENTRE);
+  delay(30);
+  g_FrontGatePOS = CENTRE;
+}
+
+void frontGateLeft(void)
+{
+  frontGate.writeMicroseconds(FRONTLEFT);
+  delay(30);
+  g_FrontGatePOS = LEFT;
+}
+
+void frontGateRight(void)
+{
+  frontGate.writeMicroseconds(FRONTRIGHT);
+  delay(30);
+  g_FrontGatePOS = RIGHT;
+}
+
+int getBackGatePOS(void)
+{
+  return g_BackGatePOS;
+}
+
+void BackGateOpen(void)
+{
+  backGate.writeMicroseconds(BACKOPEN);
+  delay(30);
+  g_BackGatePOS = OPEN;
+}
+
+void BackGateOpen(void)
+{
+  backGate.writeMicroseconds(BACKCLOSED);
+  delay(30);
+  g_BackGatePOS = CLOSED;
 }
 
 

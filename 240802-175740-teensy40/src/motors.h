@@ -42,5 +42,18 @@ void OdomReading(void);
 
 float GetOdom(void);
 
+int getFrontGatePOS(void);
+
+void frontGateCentre(void);
+
+void frontGateLeft(void);
+
+void frontGateRight(void);
+
+int getBackGatePOS(void);
+
+void BackGateOpen(void);
+
+void BackGateOpen(void);
 
 #endif /* MOTORS_H_ */
