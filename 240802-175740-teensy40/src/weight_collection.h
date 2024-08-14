@@ -22,8 +22,11 @@
 #define WEIGHT_FOUND            1
 
 
+void setWeightDetection(bool center, bool left, bool right, const char* direction);
 
-void weight_scan(/* whatever parameters */);
+bool isObjectDetectedByUltrasound(int, int);
+
+void weight_scan(void);
 
 bool GetWeightDetection(void);
 

@@ -54,13 +54,13 @@ void runStateMachine(void)
     case WEIGHTCOLLECTION:
       // printf("High level");
       if (GetWeightDetectionLeft()) {
-        TurnLeft(6);
+        TurnRight(8);
       }
       if (GetWeightDetectionRight()) {
-        TurnRight(6);
+        TurnLeft(8);
       }
       if (GetWeightDetectionCenter()) {
-        MoveForwardAvoid(6);
+        MoveForwardAvoid(8);
       }
       break;
     case RETURNHOME:
