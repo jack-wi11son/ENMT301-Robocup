@@ -110,7 +110,7 @@ void task_init();
 // Tasks for reading sensors 
 // Task tRead_ultrasonic(US_READ_TASK_PERIOD,       US_READ_TASK_NUM_EXECUTE,        &read_ultrasonic);
 // Task tRead_infrared(IR_READ_TASK_PERIOD,         IR_READ_TASK_NUM_EXECUTE,        &read_infrared);
-// Task tRead_colour(COLOUR_READ_TASK_PERIOD,       COLOUR_READ_TASK_NUM_EXECUTE,    &read_colour);
+Task tRead_colour(COLOUR_READ_TASK_PERIOD,       COLOUR_READ_TASK_NUM_EXECUTE,    &read_colour);
 // Task tSensor_average(SENSOR_AVERAGE_PERIOD,      SENSOR_AVERAGE_NUM_EXECUTE,      &sensor_average);
 Task tPrintTofserial(PRINT_TOF_SERIAL_TASK_PERIOD, PRINT_TOF_SERIAL_NUM_EXECUTE,  &PrintTofSerial);
 Task tPrintEncoderSerial(PRINT_ENCODER_SERIAL_TASK_PERIOD, PRINT_ENCODER_SERIAL_NUM_EXECUTE, &printEncoderSerial);
@@ -160,6 +160,7 @@ void setup() {
   task_init();
   robot_init();
   UltrasoundSetup();
+  colourSetup();
  
 }
 
@@ -196,7 +197,7 @@ void task_init() {
   // Add tasks to the scheduler
   // taskManager.addTask(tRead_ultrasonic);   //reading ultrasonic 
   // taskManager.addTask(tRead_infrared);
-  // taskManager.addTask(tRead_colour);
+  taskManager.addTask(tRead_colour);
   // taskManager.addTask(tSensor_average);
   taskManager.addTask(tSet_motor); 
   // taskManager.addTask(tWeight_scan);
@@ -221,7 +222,7 @@ void task_init() {
   //enable the tasks
   // tRead_ultrasonic.enable();
   // tRead_infrared.enable();
-  // tRead_colour.enable();
+  tRead_colour.enable();
   // tSensor_average.enable();
   tSet_motor.enable();
   // tWeight_scan.enable();
@@ -238,8 +239,8 @@ void task_init() {
   tOdomReading.enable();
   tCalcPos.enable();
   tCalcHome.enable();
-  tPrintUltrasound.enable();
-  tWeightScan.enable();
+  //tPrintUltrasound.enable();
+  //tWeightScan.enable();
 
 
  Serial.println("Tasks have been initialised \n");

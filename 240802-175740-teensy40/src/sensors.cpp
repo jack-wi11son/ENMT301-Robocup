@@ -28,6 +28,12 @@ uint16_t BNO055_SAMPLERATE_DELAY_MS = 100;
 //                                   id, address
 Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28);
 
+
+// colour sensor setup
+Adafruit_TCS34725 tcs = Adafruit_TCS34725(TCS34725_INTEGRATIONTIME_50MS, TCS34725_GAIN_4X);
+TwoWire *theWire = &Wire1;
+
+
 // Ultrasound sensor pins
 const int AtrigPin = 32;
 const int AechoPin = 33;
@@ -329,4 +335,49 @@ void filterData(long* acm , long* bcm)
 
   *acm = (acmSum / BUFFER_SIZE);
   *bcm = (bcmSum / BUFFER_SIZE);
+}
+
+//for digital ir -- digital read on pin 21
+
+void colourSetup(void)
+{
+  Serial.println("Color View Test!");
+
+  if (tcs.begin(TCS34725_ADDRESS , &Wire1)) 
+  {
+    Serial.println("Found sensor");
+  } else 
+  {
+    Serial.println("No TCS34725 found ... check your connections");
+    while (1); // halt!
+  }
+}
+
+void read_colour(void)
+{
+  uint16_t clear, red, green, blue;
+
+  tcs.setInterrupt(false);      // turn on LED
+
+  delay(60);  // takes 50ms to read 
+  
+  tcs.getRawData(&red, &green, &blue, &clear);
+
+  tcs.setInterrupt(true);  // turn off LED
+  
+  Serial.print("C:\t"); Serial.print(clear);
+  Serial.print("\tR:\t"); Serial.print(red);
+  Serial.print("\tG:\t"); Serial.print(green);
+  Serial.print("\tB:\t"); Serial.print(blue);
+
+  // Figure out some basic hex code for visualization
+  uint32_t sum = clear;
+  float r, g, b;
+  r = red; r /= sum;
+  g = green; g /= sum;
+  b = blue; b /= sum;
+  r *= 256; g *= 256; b *= 256;
+  Serial.print("\t");
+  Serial.print((int)r, HEX); Serial.print((int)g, HEX); Serial.print((int)b, HEX);
+  Serial.println();
 }

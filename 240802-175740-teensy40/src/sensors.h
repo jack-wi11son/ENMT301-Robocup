@@ -17,14 +17,13 @@
 #include <Adafruit_Sensor.h>
 #include <Adafruit_BNO055.h>
 #include <utility/imumaths.h>
+#include <Adafruit_TCS34725.h>
 
 // Read ultrasonic value
 void read_ultrasonic(void);
 
 // Read infrared value
 void read_infrared(void);
-
-void read_colour(void);
 
 // Pass in data and average the lot
 void sensor_average(void);
@@ -62,5 +61,9 @@ int GetUltrasoundLeft(void);
 int GetUltrasoundRight(void);
 
 void filterData(long* acm , long* bcm);
+
+void colourSetup(void);
+
+void read_colour(void);
 
 #endif /* SENSORS_H_ */
