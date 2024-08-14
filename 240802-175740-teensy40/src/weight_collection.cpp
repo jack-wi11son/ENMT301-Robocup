@@ -11,11 +11,11 @@
 #include "sensors.h"
 
 
-#define MAX_ULTRASOUND_DIST 4000
-#define WEIGHT_DETECTED_THRESHOLD 200
-#define TOF_WALL_THRESHOLD 400
-#define ERROR_THRESHOLD 20
-#define DIST_TOF_ULTRA 120
+#define MAX_ULTRASOUND_DIST        4000
+#define MAX_TOF_DIST               800
+#define ERROR_THRESHOLD            20
+#define DIST_TOF_ULTRA             115
+
 
 
 bool isWeightDetected = false;
@@ -25,51 +25,49 @@ bool isWeightDetectedCenter = false;
 
 
 
-void weight_scan(/* whatever parameters */) 
-{
-  /* Use sensors to search for weights,
-   * Switch to WEIGHT_FOUND state if a weight is found   */
-  // if (isWeightDetected) {
-  //   Serial.println("weight detected\n");
-  // } else {
-  //   Serial.println("no weight detected\n");
-  // }
-  Serial.print(GetUltrasoundLeft());
-  Serial.print("\t");
-  Serial.println(GetUltrasoundRight());
-  
-
-  // if (GetUltrasoundLeft() < MAX_ULTRASOUND_DIST && GetUltrasoundRight() < MAX_ULTRASOUND_DIST) {
-  //   if (GetUltrasoundLeft() > 169 && GetUltrasoundRight() > 169) {
-  //     if (TofcentreValue() > GetUltrasoundLeft() + 110 && TofcentreValue() > GetUltrasoundRight() + 150) {
-  //     isWeightDetected = true;
-  //     }
-  //   } else if ((GetUltrasoundLeft() > 169) ^ (GetUltrasoundRight() > 169)) {
-  //     isWeightDetected = true;
-  //   }
-  // } 
-  if ((GetUltrasoundLeft() < (TofcentreValue() - DIST_TOF_ULTRA - ERROR_THRESHOLD)) && (GetUltrasoundLeft() < (GetUltrasoundRight() + ERROR_THRESHOLD))) {
-      isWeightDetected = true;
-      isWeightDetectedLeft = true;
-      isWeightDetectedRight = false;
-      isWeightDetectedCenter = false;
-      Serial.println("left");
-  } else if ((GetUltrasoundRight() < (TofcentreValue() - DIST_TOF_ULTRA - ERROR_THRESHOLD)) && (GetUltrasoundRight() < (GetUltrasoundLeft() + ERROR_THRESHOLD))) {
-      isWeightDetected = true;
-      isWeightDetectedRight = true;
-      isWeightDetectedLeft = false;
-      isWeightDetectedCenter = false;
-      Serial.println("right");
-  } else if ((GetUltrasoundLeft() < (TofcentreValue() - DIST_TOF_ULTRA - ERROR_THRESHOLD)) && (GetUltrasoundRight() < (TofcentreValue() - DIST_TOF_ULTRA))) {
-      isWeightDetected = true;
-      isWeightDetectedCenter = true;
-      isWeightDetectedLeft = false;
-      isWeightDetectedRight = false;
-      Serial.println("forward");
-  } else {
-      isWeightDetected = false;
-  }
+bool isObjectDetectedByUltrasound(int ultrasoundValue, int tofValue) {
+    return ultrasoundValue < (tofValue - DIST_TOF_ULTRA);
 }
+
+void weight_scan() {
+    int ultrasoundLeft = GetUltrasoundLeft();
+    int ultrasoundRight = GetUltrasoundRight();
+    int tofCenter = TofcentreValue();
+    
+    if (tofCenter > MAX_TOF_DIST) {
+        tofCenter = MAX_TOF_DIST;
+    }
+
+    Serial.println(tofCenter);
+
+    if (isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter) && isObjectDetectedByUltrasound(ultrasoundRight, tofCenter)) {
+        isWeightDetected = true;
+        isWeightDetectedCenter = true;
+        isWeightDetectedLeft = false;
+        isWeightDetectedRight = false;
+        Serial.println("forward");
+    } else if (isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter) && !isObjectDetectedByUltrasound(ultrasoundRight, tofCenter)) {
+        isWeightDetected = true;
+        isWeightDetectedLeft = true;
+        isWeightDetectedRight = false;
+        isWeightDetectedCenter = false;
+        Serial.println("left");
+    } else if (isObjectDetectedByUltrasound(ultrasoundRight, tofCenter) && !isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter)) {
+        isWeightDetected = true;
+        isWeightDetectedRight = true;
+        isWeightDetectedLeft = false;
+        isWeightDetectedCenter = false;
+        Serial.println("right");
+    } else {
+        isWeightDetected = false;
+        isWeightDetectedRight = false;
+        isWeightDetectedLeft = false;
+        isWeightDetectedCenter = false;
+        Serial.println("no object detected");
+    }
+}
+
+
 
 bool GetWeightDetection(void)
 {

@@ -23,7 +23,9 @@
 
 
 
-void weight_scan(/* whatever parameters */);
+bool isObjectDetectedByUltrasound(int, int);
+
+void weight_scan(void);
 
 bool GetWeightDetection(void);
 

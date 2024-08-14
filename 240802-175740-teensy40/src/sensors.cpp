@@ -295,6 +295,11 @@ void UltrasoundLoop(void)
 
   g_ultrsoundLeft = Acm;
   g_ultrasoundRight = Bcm;
+
+  Serial.print(Acm);
+  Serial.print('\t');
+  Serial.print(Bcm);
+  Serial.print('\t');
 }
  
 int GetUltrasoundLeft(void) {
