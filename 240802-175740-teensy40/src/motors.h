@@ -57,6 +57,6 @@ int getBackGatePOS(void);
 
 void BackGateOpen(void);
 
-void BackGateOpen(void);
+void BackGateClose(void);
 
 #endif /* MOTORS_H_ */

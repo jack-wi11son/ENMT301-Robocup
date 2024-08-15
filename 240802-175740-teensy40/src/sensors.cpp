@@ -9,6 +9,13 @@
 #include "sensors.h"
 
 
+//Digital IR pin
+const uint8_t infrared_pin = 21;
+static bool infrared_value = 0;
+
+//Inductive Proximity Sensor
+const uint8_t inductive_pin = 20;
+static bool inductive_value = 0;
 
 const byte SX1509_ADDRESS = 0x3F;
 #define VL53L1X_ADDRESS_START 0x30
@@ -365,10 +372,10 @@ void read_colour(void)
 
   tcs.setInterrupt(true);  // turn off LED
   
-  Serial.print("C:\t"); Serial.print(clear);
-  Serial.print("\tR:\t"); Serial.print(red);
-  Serial.print("\tG:\t"); Serial.print(green);
-  Serial.print("\tB:\t"); Serial.print(blue);
+  //Serial.print("C:\t"); Serial.print(clear);
+  //Serial.print("\tR:\t"); Serial.print(red);
+  //Serial.print("\tG:\t"); Serial.print(green);
+  //Serial.print("\tB:\t"); Serial.print(blue);
 
   // Figure out some basic hex code for visualization
   uint32_t sum = clear;
@@ -377,7 +384,45 @@ void read_colour(void)
   g = green; g /= sum;
   b = blue; b /= sum;
   r *= 256; g *= 256; b *= 256;
-  Serial.print("\t");
-  Serial.print((int)r, HEX); Serial.print((int)g, HEX); Serial.print((int)b, HEX);
-  Serial.println();
+  //Serial.print("\t");
+  //Serial.print((int)r, HEX); Serial.print((int)g, HEX); Serial.print((int)b, HEX);
+  //Serial.println();
+}
+
+void init_infrared(void)
+{
+  pinMode(infrared_pin, INPUT);
+}
+
+// Read infrared value
+void read_infrared(void) 
+{
+  //IR sensor is inverted hence the ! not
+  infrared_value = !digitalRead(infrared_pin);
+  Serial.print(infrared_value);
+}
+
+bool get_infrared(void)
+{
+  return infrared_value;
+}
+
+// Init Inductive Prox. Sensor
+void init_inductive(void)
+{
+  pinMode(inductive_pin, INPUT);
+}
+
+// Read inductive value
+void read_inductive(void) 
+{
+  //Inductive sensor is inverted hence the ! not
+  inductive_value = !digitalRead(inductive_pin);
+  Serial.println(inductive_value);
+}
+
+//Retrieve Inductive prox value
+bool get_inductive(void)
+{
+  return inductive_value;
 }

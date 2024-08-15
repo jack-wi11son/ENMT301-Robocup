@@ -22,8 +22,23 @@
 // Read ultrasonic value
 void read_ultrasonic(void);
 
+// Init Digital IR sensor
+void init_infrared(void);
+
 // Read infrared value
 void read_infrared(void);
+
+// Retrieve infrared value
+bool get_infrared(void);
+
+// Init Inductive Prox. sensor
+void init_inductive(void);
+
+// Read inductive value
+void read_inductive(void);
+
+// Retrieve inductive value
+bool get_inductive(void);
 
 // Pass in data and average the lot
 void sensor_average(void);

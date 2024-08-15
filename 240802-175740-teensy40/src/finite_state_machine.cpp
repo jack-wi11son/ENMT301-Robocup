@@ -31,10 +31,12 @@ void runStateMachine(void)
 //   if (millis() > RUN_TIME) {
 //     g_CurrentState = RETURNHOME;
 //   }
-
+  //Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
       // Serial.println("Start State \n");
+      frontGateCentre();
+      BackGateClose();
       if (1) {
         g_CurrentState = SEARCHING;
       }
@@ -49,6 +51,9 @@ void runStateMachine(void)
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
         g_CurrentState = WEIGHTCOLLECTION;
       } 
+
+      frontGateCentre();
+      BackGateClose();
       
       break;
     case WEIGHTCOLLECTION:

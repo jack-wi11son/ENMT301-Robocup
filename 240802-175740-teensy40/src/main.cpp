@@ -32,7 +32,8 @@
 // Task period Definitions
 // ALL OF THESE VALUES WILL NEED TO BE SET TO SOMETHING USEFUL !!!!!!!!!!!!!!!!!!!!
 #define US_READ_TASK_PERIOD                 40
-#define IR_READ_TASK_PERIOD                 40
+#define IR_READ_TASK_PERIOD                 100
+#define INDUCTIVE_READ_TASK_PERIOD          100
 #define COLOUR_READ_TASK_PERIOD             40
 #define SENSOR_AVERAGE_PERIOD               40
 #define SET_MOTOR_TASK_PERIOD               50
@@ -62,6 +63,7 @@
 // -1 means indefinitely
 #define US_READ_TASK_NUM_EXECUTE           -1
 #define IR_READ_TASK_NUM_EXECUTE           -1
+#define INDUCTIVE_READ_TASK_NUM_EXECUTE    -1
 #define COLOUR_READ_TASK_NUM_EXECUTE       -1
 #define SENSOR_AVERAGE_NUM_EXECUTE         -1
 #define SET_MOTOR_TASK_NUM_EXECUTE         -1
@@ -89,7 +91,7 @@
 
 
 // Serial deffinitions
-#define BAUD_RATE 9600
+#define BAUD_RATE 9600 
 
 
 //**********************************************************************************
@@ -109,7 +111,8 @@ void task_init();
 
 // Tasks for reading sensors 
 // Task tRead_ultrasonic(US_READ_TASK_PERIOD,       US_READ_TASK_NUM_EXECUTE,        &read_ultrasonic);
-// Task tRead_infrared(IR_READ_TASK_PERIOD,         IR_READ_TASK_NUM_EXECUTE,        &read_infrared);
+Task tRead_infrared(IR_READ_TASK_PERIOD,         IR_READ_TASK_NUM_EXECUTE,        &read_infrared);
+Task tRead_inductive(INDUCTIVE_READ_TASK_PERIOD,         INDUCTIVE_READ_TASK_NUM_EXECUTE,        &read_inductive);
 Task tRead_colour(COLOUR_READ_TASK_PERIOD,       COLOUR_READ_TASK_NUM_EXECUTE,    &read_colour);
 // Task tSensor_average(SENSOR_AVERAGE_PERIOD,      SENSOR_AVERAGE_NUM_EXECUTE,      &sensor_average);
 Task tPrintTofserial(PRINT_TOF_SERIAL_TASK_PERIOD, PRINT_TOF_SERIAL_NUM_EXECUTE,  &PrintTofSerial);
@@ -161,6 +164,7 @@ void setup() {
   robot_init();
   UltrasoundSetup();
   colourSetup();
+  init_infrared();
  
 }
 
@@ -196,7 +200,8 @@ void task_init() {
  
   // Add tasks to the scheduler
   // taskManager.addTask(tRead_ultrasonic);   //reading ultrasonic 
-  // taskManager.addTask(tRead_infrared);
+  taskManager.addTask(tRead_infrared);
+  taskManager.addTask(tRead_inductive);
   taskManager.addTask(tRead_colour);
   // taskManager.addTask(tSensor_average);
   taskManager.addTask(tSet_motor); 
@@ -221,7 +226,8 @@ void task_init() {
 
   //enable the tasks
   // tRead_ultrasonic.enable();
-  // tRead_infrared.enable();
+  tRead_infrared.enable();
+  tRead_inductive.enable();
   tRead_colour.enable();
   // tSensor_average.enable();
   tSet_motor.enable();

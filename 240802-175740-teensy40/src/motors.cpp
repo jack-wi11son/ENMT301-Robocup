@@ -36,7 +36,7 @@ enum PinAssignments {
 #define BACKGATE_PIN 7
 #define FRONTGATE_PIN 8
 
-#define FRONTCENTRE 1750
+#define FRONTCENTRE 1700
 #define FRONTLEFT 1000
 #define FRONTRIGHT 2300
 
@@ -84,7 +84,8 @@ uint16_t check_speed_limits(uint16_t speed) {
  *It is also a good idea to do so atomically!
  */
 void set_motor(void) {
-  // Serial.println("Change the motor speed \n");
+  //Serial.println(g_leftMotorSpeed);
+  //Serial.println(g_rightMotorSpeed);
 
   g_leftMotorSpeed = check_speed_limits(g_leftMotorSpeed);
   g_rightMotorSpeed = check_speed_limits(g_rightMotorSpeed);
@@ -94,6 +95,7 @@ void set_motor(void) {
   rightMotor.writeMicroseconds(g_rightMotorSpeed);
   leftCombineMotor.writeMicroseconds(g_combineMotorSpeed);
   rightCombineMotor.writeMicroseconds(g_combineMotorSpeed);
+
 }
 
 
@@ -204,21 +206,21 @@ int getFrontGatePOS(void)
 void frontGateCentre(void)
 {
   frontGate.writeMicroseconds(FRONTCENTRE);
-  delay(30);
+  //delay(30);
   g_FrontGatePOS = CENTRE;
 }
 
 void frontGateLeft(void)
 {
   frontGate.writeMicroseconds(FRONTLEFT);
-  delay(30);
+  //delay(30);
   g_FrontGatePOS = LEFT;
 }
 
 void frontGateRight(void)
 {
   frontGate.writeMicroseconds(FRONTRIGHT);
-  delay(30);
+  //delay(30);
   g_FrontGatePOS = RIGHT;
 }
 
@@ -230,14 +232,14 @@ int getBackGatePOS(void)
 void BackGateOpen(void)
 {
   backGate.writeMicroseconds(BACKOPEN);
-  delay(30);
+  //delay(30);
   g_BackGatePOS = OPEN;
 }
 
-void BackGateOpen(void)
+void BackGateClose(void)
 {
   backGate.writeMicroseconds(BACKCLOSED);
-  delay(30);
+  //delay(30);
   g_BackGatePOS = CLOSED;
 }
 
