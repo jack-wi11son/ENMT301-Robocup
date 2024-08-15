@@ -49,6 +49,7 @@ void weight_scan() {
     }
 
    // Serial.println(tofCenter);
+   //Left Sensor -> Rotate RIGHT is using convention of ultrasound sensors facing inwards
 
     if (isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter) && isObjectDetectedByUltrasound(ultrasoundRight, tofCenter)) {
         if (ultrasoundLeft < ultrasoundRight - MAX_ULTRA_DIFF) {

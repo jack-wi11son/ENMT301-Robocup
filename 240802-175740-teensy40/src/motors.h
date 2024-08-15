@@ -30,6 +30,8 @@ void TurnLeft(uint8_t speed);
 
 void TurnRight(uint8_t speed);
 
+void RunCombineMotor(uint8_t speed);
+
 void encoderSetUp(void);
 
 void printEncoderSerial(void);
