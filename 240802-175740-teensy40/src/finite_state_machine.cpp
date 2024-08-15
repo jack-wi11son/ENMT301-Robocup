@@ -55,12 +55,15 @@ void runStateMachine(void)
       // printf("High level");
       if (GetWeightDetectionLeft()) {
         TurnRight(8);
+        RunCombineMotors(10);
       }
       if (GetWeightDetectionRight()) {
         TurnLeft(8);
+        RunCombineMotors(10);
       }
       if (GetWeightDetectionCenter()) {
         MoveForwardAvoid(8);
+        RunCombineMotors(10);
       }
       break;
     case RETURNHOME:

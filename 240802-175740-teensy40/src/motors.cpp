@@ -54,12 +54,13 @@ typedef enum {
 GatePos g_FrontGatePOS = CENTRE;
 GatePos g_BackGatePOS = CLOSED;
 
-Servo leftMotor, rightMotor, combineMotor, frontGate, backGate;
+Servo leftMotor, rightMotor, leftCombineMotor, rightCombineMotor, frontGate, backGate;
 
 void motor_init(void) {
   leftMotor.attach(LEFT_MOTOR_ADDRESS);
   rightMotor.attach(RIGHT_MOTOR_ADDRESS);
-  combineMotor.attach(COMBINE_MOTOR_ADDRESS);
+  leftCombineMotor.attach(LEFT_COMBINE_MOTOR_ADDRESS);
+  rightCombineMotor.attach(RIGHT_COMBINE_MOTOR_ADDRESS);
   frontGate.attach(FRONTGATE_PIN);
   backGate.attach(BACKGATE_PIN);
 }
@@ -91,7 +92,8 @@ void set_motor(void) {
 
   leftMotor.writeMicroseconds(g_leftMotorSpeed);
   rightMotor.writeMicroseconds(g_rightMotorSpeed);
-  combineMotor.writeMicroseconds(g_combineMotorSpeed);
+  leftCombineMotor.writeMicroseconds(g_combineMotorSpeed);
+  rightCombineMotor.writeMicroseconds(g_combineMotorSpeed);
 }
 
 
@@ -123,7 +125,7 @@ void TurnRight(uint8_t speed)
   g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
 }
 
-void RunCombineMotor(uint8_t speed) {
+void RunCombineMotors(uint8_t speed) {
   g_combineMotorSpeed = 1500 + (450 * speed) / 10;
 }
 
