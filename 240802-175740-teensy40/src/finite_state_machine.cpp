@@ -32,7 +32,7 @@ void runStateMachine(void)
 //   if (millis() > RUN_TIME) {
 //     g_CurrentState = RETURNHOME;
 //   }
-  //Serial.println(g_CurrentState);
+  Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
       // Serial.println("Start State \n");
@@ -46,19 +46,17 @@ void runStateMachine(void)
       // printf("Medium level");
       MoveForward(0);
       break;
+
     case SEARCHING:
-      
       MoveForwardAvoid(10);
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
         g_CurrentState = WEIGHTCOLLECTION;
       } 
-
       frontGateCentre();
       BackGateClose();
       
       break;
     case WEIGHTCOLLECTION:
-      // printf("High level");
       if (num_weights == 3) {
         g_CurrentState = RETURNHOME;
       }
@@ -82,7 +80,7 @@ void runStateMachine(void)
           } else {
             frontGateClose();
           }
-          g_CurrentState = SEARCHING;
+          // g_CurrentState = SEARCHING;
         }
 
       }
