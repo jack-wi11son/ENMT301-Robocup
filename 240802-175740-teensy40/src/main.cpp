@@ -238,15 +238,15 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
- // tPrintTofserial.enable();
+ //tPrintTofserial.enable();
   trunStateMachine.enable();
   // tPrintEncoderSerial.enable();
   tImuRefresh.enable();
   tOdomReading.enable();
   tCalcPos.enable();
   tCalcHome.enable();
-  //tPrintUltrasound.enable();
-  //tWeightScan.enable();
+  tPrintUltrasound.enable();
+  tWeightScan.enable();
 
 
  Serial.println("Tasks have been initialised \n");
