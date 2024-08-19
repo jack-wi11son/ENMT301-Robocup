@@ -402,6 +402,7 @@ void read_infrared(void)
   Serial.print(infrared_value);
 }
 
+//Retrieve Inductive prox value
 bool get_infrared(void)
 {
   return infrared_value;
@@ -426,3 +427,4 @@ bool get_inductive(void)
 {
   return inductive_value;
 }
+
