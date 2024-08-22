@@ -25,13 +25,14 @@ enum states {
 enum states g_CurrentState = START;
 
 int g_moved = 0;
+int num_weights = 0;
 
 void runStateMachine(void) 
 {
 //   if (millis() > RUN_TIME) {
 //     g_CurrentState = RETURNHOME;
 //   }
-  //Serial.println(g_CurrentState);
+  Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
       // Serial.println("Start State \n");
@@ -45,30 +46,43 @@ void runStateMachine(void)
       // printf("Medium level");
       MoveForward(0);
       break;
+
     case SEARCHING:
-      
       MoveForwardAvoid(10);
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
         g_CurrentState = WEIGHTCOLLECTION;
       } 
-
       frontGateCentre();
       BackGateClose();
       
       break;
     case WEIGHTCOLLECTION:
-      // printf("High level");
+      if (num_weights == 3) {
+        g_CurrentState = RETURNHOME;
+      }
       if (GetWeightDetectionLeft()) {
-        TurnRight(8);
-        RunCombineMotors(10);
+        TurnLeft(10);
       }
       if (GetWeightDetectionRight()) {
-        TurnLeft(8);
-        RunCombineMotors(10);
+        TurnRight(10);
       }
       if (GetWeightDetectionCenter()) {
-        MoveForwardAvoid(8);
-        RunCombineMotors(10);
+        while (!get_infrared()) {
+          MoveForwardAvoid(10);
+          RunCombineMotors(10);
+        }
+        if (get_infrared()) {
+          if (get_inductive()) {
+            frontGateHalfOpen();
+            MoveForward(7);
+            frontGateClose();
+            num_weights++;
+          } else {
+            frontGateClose();
+          }
+          // g_CurrentState = SEARCHING;
+        }
+
       }
       break;
     case RETURNHOME:
@@ -76,6 +90,15 @@ void runStateMachine(void)
       if (!g_moved){
         g_moved = MoveTo(0,0,10);
       }
+      if (num_weights == 3) {
+          float heading = GetHeadingDeg();
+          float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
+          SetHeadingDeg(target_heading);
+          BackGateOpen();
+      }
+      g_CurrentState = START;
+      
+
       break;
   }
 }

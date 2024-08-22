@@ -1,12 +1,14 @@
 #include <stdint.h>
 #include "Arduino.h"
 #include "motors.h"
+#include "sensors.h"
 #include <stdint.h>
 
 //motor speed globals
 static uint16_t g_rightMotorSpeed = 1500; //above 1500 forwards
 static uint16_t g_leftMotorSpeed = 1500; //below 1500 forwards
-static uint16_t g_combineMotorSpeed = 1500;
+static uint16_t g_combineMotorSpeedleft = 1500;
+static uint16_t g_combineMotorSpeedright = 1500;
 
 //globals for dc motor encoder
 volatile int encoderPos1 = 0;
@@ -36,9 +38,11 @@ enum PinAssignments {
 #define BACKGATE_PIN 7
 #define FRONTGATE_PIN 8
 
-#define FRONTCENTRE 1700
-#define FRONTLEFT 1000
-#define FRONTRIGHT 2300
+#define FRONT_CENTRE 1700
+#define FRONT_CLOSE 1000
+#define FRONT_OPEN 2300
+#define FRONT_HALF_OPEN 2000
+#define FRONT_HALF_CLOSE 1350
 
 #define BACKOPEN 2150
 #define BACKCLOSED 1650
@@ -89,12 +93,13 @@ void set_motor(void) {
 
   g_leftMotorSpeed = check_speed_limits(g_leftMotorSpeed);
   g_rightMotorSpeed = check_speed_limits(g_rightMotorSpeed);
-  g_combineMotorSpeed = check_speed_limits(g_combineMotorSpeed);
+  g_combineMotorSpeedleft = check_speed_limits(g_combineMotorSpeedleft);
+  g_combineMotorSpeedright = check_speed_limits(g_combineMotorSpeedright);
 
   leftMotor.writeMicroseconds(g_leftMotorSpeed);
   rightMotor.writeMicroseconds(g_rightMotorSpeed);
-  leftCombineMotor.writeMicroseconds(g_combineMotorSpeed);
-  rightCombineMotor.writeMicroseconds(g_combineMotorSpeed);
+  leftCombineMotor.writeMicroseconds(g_combineMotorSpeedleft);
+  rightCombineMotor.writeMicroseconds(g_combineMotorSpeedright);
 
 }
 
@@ -127,8 +132,26 @@ void TurnRight(uint8_t speed)
   g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
 }
 
+void SetHeadingDeg(float target_heading) {
+    // Normalize the target heading to be within [0, 360) range
+    target_heading = fmod(target_heading, 360.0);
+    if (target_heading < 0) {
+        target_heading += 360.0;
+    }
+
+    float target_heading_high = fmod(target_heading + 5.0, 360.0);
+    float target_heading_low = fmod(target_heading - 5.0 + 360.0, 360.0);
+
+    while (!((GetHeadingDeg() > target_heading_low && GetHeadingDeg() < target_heading_high) ||
+             (target_heading_high < target_heading_low && 
+              (GetHeadingDeg() > target_heading_low || GetHeadingDeg() < target_heading_high)))) {
+        TurnLeft(8);
+    }
+}
+
 void RunCombineMotors(uint8_t speed) {
-  g_combineMotorSpeed = 1500 + (450 * speed) / 10;
+  g_combineMotorSpeedleft = 1500 - (450 * speed)/ 10;
+  g_combineMotorSpeedright = 1500 + (450 * speed)/ 10;
 }
 
 void encoderSetUp(void)
@@ -205,21 +228,35 @@ int getFrontGatePOS(void)
 
 void frontGateCentre(void)
 {
-  frontGate.writeMicroseconds(FRONTCENTRE);
+  frontGate.writeMicroseconds(FRONT_CENTRE);
   //delay(30);
   g_FrontGatePOS = CENTRE;
 }
 
-void frontGateLeft(void)
+void frontGateClose(void)
 {
-  frontGate.writeMicroseconds(FRONTLEFT);
+  frontGate.writeMicroseconds(FRONT_CLOSE);
   //delay(30);
   g_FrontGatePOS = LEFT;
 }
 
-void frontGateRight(void)
+void frontGateOpen(void)
 {
-  frontGate.writeMicroseconds(FRONTRIGHT);
+  frontGate.writeMicroseconds(FRONT_OPEN);
+  //delay(30);
+  g_FrontGatePOS = RIGHT;
+}
+
+void frontGateHalfOpen(void)
+{
+  frontGate.writeMicroseconds(FRONT_HALF_OPEN);
+  //delay(30);
+  g_FrontGatePOS = RIGHT;
+}
+
+void frontGateHalfClosed(void)
+{
+  frontGate.writeMicroseconds(FRONT_HALF_CLOSE);
   //delay(30);
   g_FrontGatePOS = RIGHT;
 }
@@ -242,6 +279,7 @@ void BackGateClose(void)
   //delay(30);
   g_BackGatePOS = CLOSED;
 }
+
 
 
 

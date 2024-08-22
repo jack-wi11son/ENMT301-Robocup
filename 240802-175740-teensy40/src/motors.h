@@ -31,6 +31,8 @@ void TurnLeft(uint8_t speed);
 
 void TurnRight(uint8_t speed);
 
+void SetHeadingDeg(float target_heading);
+
 void RunCombineMotors(uint8_t speed);
 
 void encoderSetUp(void);
@@ -49,9 +51,13 @@ int getFrontGatePOS(void);
 
 void frontGateCentre(void);
 
-void frontGateLeft(void);
+void frontGateOpen(void);
 
-void frontGateRight(void);
+void frontGateClose(void);
+
+void frontGateHalfOpen(void);
+
+void frontGateHalfClose(void);
 
 int getBackGatePOS(void);
 
