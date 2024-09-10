@@ -51,7 +51,7 @@ const int BechoPin = 31;
 int g_ultrsoundLeft;
 int g_ultrasoundRight;
 
-#define MAX_ULTRASOUND_DIST 4000
+#define MAX_ULTRASOUND_DIST 200
 
 //globals for IMU DATA
 float g_headingDeg;
@@ -284,14 +284,14 @@ void UltrasoundLoop(void)
   // Read the signal from the sensor: a HIGH pulse whose
   // duration is the time (in microseconds) from the sending
   // of the ping to the reception of its echo off of an object.
-  durationA = pulseIn(AechoPin, HIGH);
+  durationA = pulseIn(AechoPin, HIGH, MAX_ULTRASOUND_DIST * 58);
 
   digitalWrite(BtrigPin, LOW);
   delayMicroseconds(2);
   digitalWrite(BtrigPin, HIGH);
   delayMicroseconds(10);
   digitalWrite(BtrigPin, LOW);
-  durationB = pulseIn(BechoPin, HIGH);
+  durationB = pulseIn(BechoPin, HIGH, MAX_ULTRASOUND_DIST * 58);
   
  
   // convert the time into a distance
