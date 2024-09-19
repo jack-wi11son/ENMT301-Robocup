@@ -51,7 +51,7 @@ const int BechoPin = 31;
 int g_ultrsoundLeft;
 int g_ultrasoundRight;
 
-#define MAX_ULTRASOUND_DIST 200
+#define MAX_ULTRASOUND_DIST 4000
 
 //globals for IMU DATA
 float g_headingDeg;
@@ -111,7 +111,7 @@ void PrintTofSerial(void)
     if (sensors[i].timeoutOccurred()) { Serial.print(" TIMEOUT"); }
     Serial.print('\t');
   }
-  Serial.println();
+  //Serial.println();
 }
 
 int TofcentreValue (void) 
@@ -284,14 +284,14 @@ void UltrasoundLoop(void)
   // Read the signal from the sensor: a HIGH pulse whose
   // duration is the time (in microseconds) from the sending
   // of the ping to the reception of its echo off of an object.
-  durationA = pulseIn(AechoPin, HIGH, MAX_ULTRASOUND_DIST * 58);
+  durationA = pulseIn(AechoPin, HIGH); //, MAX_ULTRASOUND_DIST * 58);
 
   digitalWrite(BtrigPin, LOW);
   delayMicroseconds(2);
   digitalWrite(BtrigPin, HIGH);
   delayMicroseconds(10);
   digitalWrite(BtrigPin, LOW);
-  durationB = pulseIn(BechoPin, HIGH, MAX_ULTRASOUND_DIST * 58);
+  durationB = pulseIn(BechoPin, HIGH); //, MAX_ULTRASOUND_DIST * 58);
   
  
   // convert the time into a distance
@@ -399,7 +399,7 @@ void read_infrared(void)
 {
   //IR sensor is inverted hence the ! not
   infrared_value = !digitalRead(infrared_pin);
-  Serial.print(infrared_value);
+  // Serial.print(infrared_value);
 }
 
 //Retrieve Inductive prox value
@@ -419,7 +419,7 @@ void read_inductive(void)
 {
   //Inductive sensor is inverted hence the ! not
   inductive_value = !digitalRead(inductive_pin);
-  Serial.println(inductive_value);
+  // Serial.println(inductive_value);
 }
 
 //Retrieve Inductive prox value

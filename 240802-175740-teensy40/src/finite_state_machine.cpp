@@ -16,16 +16,20 @@ enum states {
   START,
   HOME,
   SEARCHING,
+  WEIGHTDETECTION,
   WEIGHTCOLLECTION,
   RETURNHOME,
 };
 
 #define RUN_TIME 1000*60
 
-enum states g_CurrentState = START;
+enum states g_CurrentState = HOME;
 
 int g_moved = 0;
 int num_weights = 0;
+
+bool flag_collection false;
+int firstOdom;
 
 void runStateMachine(void) 
 {
@@ -35,16 +39,20 @@ void runStateMachine(void)
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
-      // Serial.println("Start State \n");
-      frontGateCentre();
-      BackGateClose();
+      Serial.println("Start State \n");
+     // frontGateCentre();
+   //   BackGateClose();
       if (1) {
         g_CurrentState = SEARCHING;
       }
       break;
     case HOME:
       // printf("Medium level");
-      MoveForward(0);
+      // MoveForward(0);
+      Serial.println();
+      Serial.print('\t');
+      Serial.print(get_infrared());
+      Serial.println();
       break;
 
     case SEARCHING:
@@ -52,11 +60,11 @@ void runStateMachine(void)
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
         g_CurrentState = WEIGHTCOLLECTION;
       } 
-      frontGateCentre();
-      BackGateClose();
+      //frontGateCentre();
+     // BackGateClose();
       
       break;
-    case WEIGHTCOLLECTION:
+    case WEIGHTDETECTION:
       if (num_weights == 3) {
         g_CurrentState = RETURNHOME;
       }
@@ -69,22 +77,44 @@ void runStateMachine(void)
       if (GetWeightDetectionCenter()) {
         while (!get_infrared()) {
           MoveForwardAvoid(10);
-          RunCombineMotors(10);
+          // RunCombineMotors(10);
         }
         if (get_infrared()) {
           if (get_inductive()) {
-            frontGateHalfOpen();
+            // frontGateHalfOpen();
             MoveForward(7);
-            frontGateClose();
+            // frontGateClose();
             num_weights++;
           } else {
-            frontGateClose();
+            // frontGateClose();
           }
-          // g_CurrentState = SEARCHING;
+          g_CurrentState = SEARCHING;
         }
 
       }
       break;
+
+    case WEIGHTCOLLECTION:
+    //  pick up weight 
+    if (!flag_collection)
+    {
+      flag_collection = true;
+      firstOdom = GetOdom()
+    }
+    if (GetOdom() >= firstOdom + 200  || get_infrared())
+    {
+      // check real weight
+      if (get_inductive)
+      {
+        frontGateOpen()
+        
+      }
+      else
+      {
+        frontGateClose()
+      }
+    }
+    break;
     case RETURNHOME:
       // printf("High level");
       if (!g_moved){
