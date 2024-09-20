@@ -23,12 +23,12 @@ enum states {
 
 #define RUN_TIME 1000*60
 
-enum states g_CurrentState = HOME;
+enum states g_CurrentState = WEIGHTDETECTION;
 
 int g_moved = 0;
 int num_weights = 0;
 
-bool flag_collection false;
+bool flag_collection = false;
 int firstOdom;
 
 void runStateMachine(void) 
@@ -58,10 +58,10 @@ void runStateMachine(void)
     case SEARCHING:
       MoveForwardAvoid(10);
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
-        g_CurrentState = WEIGHTCOLLECTION;
+        g_CurrentState = WEIGHTDETECTION;
       } 
       //frontGateCentre();
-     // BackGateClose();
+      // BackGateClose();
       
       break;
     case WEIGHTDETECTION:
@@ -75,20 +75,24 @@ void runStateMachine(void)
         TurnRight(10);
       }
       if (GetWeightDetectionCenter()) {
+        unsigned long collection_watchdog = millis() + 5000;
         while (!get_infrared()) {
-          MoveForwardAvoid(10);
+          //unsigned long funcTimer = millis();
+          MoveForwardAvoid(7);
+          //Serial.println(millis() - funcTimer);
           // RunCombineMotors(10);
+          if (millis() > collection_watchdog) {
+            g_CurrentState = SEARCHING;
+            break;
+          }
+          read_infrared();
         }
         if (get_infrared()) {
-          if (get_inductive()) {
-            // frontGateHalfOpen();
-            MoveForward(7);
-            // frontGateClose();
-            num_weights++;
-          } else {
-            // frontGateClose();
-          }
-          g_CurrentState = SEARCHING;
+          Serial.println("IR DETECTION");
+          MoveForward(5);
+          delay(50);
+          MoveForward(0);
+          g_CurrentState = WEIGHTCOLLECTION;
         }
 
       }
@@ -96,24 +100,40 @@ void runStateMachine(void)
 
     case WEIGHTCOLLECTION:
     //  pick up weight 
-    if (!flag_collection)
-    {
-      flag_collection = true;
-      firstOdom = GetOdom()
-    }
-    if (GetOdom() >= firstOdom + 200  || get_infrared())
-    {
+    // if (!flag_collection)
+    // {
+    //   flag_collection = true;
+    //   firstOdom = GetOdom();
+    // }
+    // if (GetOdom() >= firstOdom + 200  || get_infrared())
+    //{
       // check real weight
-      if (get_inductive)
+      if (get_inductive())
       {
-        frontGateOpen()
-        
+        Serial.println("INDUCTIVE DETECTION");
+        frontGateHalfOpen();
+        delay(20);
+        MoveForward(5);
+        delay(3000);
+        MoveForward(0);
+        frontGateClose();
+        delay(1000);
+        frontGateCentre();
+        g_CurrentState = SEARCHING;
       }
       else
       {
-        frontGateClose()
+        frontGateHalfClose();
+        delay(20);
+        MoveForward(5);
+        delay(3000);
+        MoveForward(0);
+        frontGateOpen();
+        delay(1000);
+        frontGateCentre();
+        g_CurrentState = SEARCHING;
       }
-    }
+    //}
     break;
     case RETURNHOME:
       // printf("High level");

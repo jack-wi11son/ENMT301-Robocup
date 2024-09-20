@@ -399,7 +399,7 @@ void read_infrared(void)
 {
   //IR sensor is inverted hence the ! not
   infrared_value = !digitalRead(infrared_pin);
-  // Serial.print(infrared_value);
+  //Serial.print(infrared_value);
 }
 
 //Retrieve Inductive prox value
@@ -419,7 +419,7 @@ void read_inductive(void)
 {
   //Inductive sensor is inverted hence the ! not
   inductive_value = !digitalRead(inductive_pin);
-  // Serial.println(inductive_value);
+  //Serial.println(inductive_value);
 }
 
 //Retrieve Inductive prox value

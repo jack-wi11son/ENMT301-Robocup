@@ -41,7 +41,7 @@ enum PinAssignments {
 #define FRONT_CENTRE 1700
 #define FRONT_CLOSE 1000
 #define FRONT_OPEN 2300
-#define FRONT_HALF_OPEN 2000
+#define FRONT_HALF_OPEN 2100
 #define FRONT_HALF_CLOSE 1350
 
 #define BACKOPEN 2150
@@ -67,6 +67,9 @@ void motor_init(void) {
   rightCombineMotor.attach(RIGHT_COMBINE_MOTOR_ADDRESS);
   frontGate.attach(FRONTGATE_PIN);
   backGate.attach(BACKGATE_PIN);
+
+  frontGateCentre();
+  BackGateClose();
 }
 
 /* Check whether the speed value to be written is within the maximum
@@ -254,7 +257,7 @@ void frontGateHalfOpen(void)
   g_FrontGatePOS = RIGHT;
 }
 
-void frontGateHalfClosed(void)
+void frontGateHalfClose(void)
 {
   frontGate.writeMicroseconds(FRONT_HALF_CLOSE);
   //delay(30);

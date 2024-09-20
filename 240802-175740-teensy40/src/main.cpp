@@ -32,7 +32,7 @@
 // Task period Definitions
 // ALL OF THESE VALUES WILL NEED TO BE SET TO SOMETHING USEFUL !!!!!!!!!!!!!!!!!!!!
 #define US_READ_TASK_PERIOD                 40
-#define IR_READ_TASK_PERIOD                 40
+#define IR_READ_TASK_PERIOD                 100
 #define INDUCTIVE_READ_TASK_PERIOD          100
 #define COLOUR_READ_TASK_PERIOD             200
 #define SENSOR_AVERAGE_PERIOD               40
@@ -46,7 +46,7 @@
 #define VICTORY_DANCE_TASK_PERIOD           40
 
 #define PRINT_TOF_SERIAL_TASK_PERIOD        100
-#define RUN_FINITE_STATE_TASK_PERIOD        40
+#define RUN_FINITE_STATE_TASK_PERIOD        200
 #define PRINT_ENCODER_SERIAL_TASK_PERIOD    40
 #define IMU_TASK_PERIOD                     40 
 #define POS_TASK_PERIOD                     100

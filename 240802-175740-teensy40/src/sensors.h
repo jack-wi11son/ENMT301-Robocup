@@ -9,6 +9,7 @@
 
 
 #include "Arduino.h"
+#include <stdbool.h>
 
 #include <Wire.h>
 #include <VL53L1X.h>
@@ -18,6 +19,7 @@
 #include <Adafruit_BNO055.h>
 #include <utility/imumaths.h>
 #include <Adafruit_TCS34725.h>
+
 
 // Read ultrasonic value
 void read_ultrasonic(void);
