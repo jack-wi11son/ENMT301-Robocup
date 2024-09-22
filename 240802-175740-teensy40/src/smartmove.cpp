@@ -160,7 +160,7 @@ int MoveForwardsDistance(int distance, int speed)
     goalflag = true;
     return 0;
   } else {
-    if (movegoal > GetOdom) {
+    if (movegoal > GetOdom()) {
         MoveForward(speed);
         return 0;
       } else {

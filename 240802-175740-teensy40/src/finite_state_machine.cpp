@@ -17,7 +17,10 @@ enum states {
   HOME,
   SEARCHING,
   WEIGHTDETECTION,
-  WEIGHTCOLLECTION,
+  WAITFORIR,
+  CHECKINDUCTIVE,
+  TARGETCOLLECTION,
+  DUMMYREJECTION,
   RETURNHOME,
 };
 
@@ -30,6 +33,9 @@ int num_weights = 0;
 
 bool flag_collection = false;
 int firstOdom;
+
+static unsigned long collection_watchdog = 0;
+static unsigned long move_timer = 0;
 
 void runStateMachine(void) 
 {
@@ -75,66 +81,92 @@ void runStateMachine(void)
         TurnRight(10);
       }
       if (GetWeightDetectionCenter()) {
-        unsigned long collection_watchdog = millis() + 5000;
-        while (!get_infrared()) {
-          //unsigned long funcTimer = millis();
-          MoveForwardAvoid(7);
-          //Serial.println(millis() - funcTimer);
-          // RunCombineMotors(10);
-          if (millis() > collection_watchdog) {
-            g_CurrentState = SEARCHING;
-            break;
-          }
-          read_infrared();
-        }
-        if (get_infrared()) {
-          Serial.println("IR DETECTION");
-          MoveForward(5);
-          delay(50);
-          MoveForward(0);
-          g_CurrentState = WEIGHTCOLLECTION;
-        }
+        collection_watchdog = millis() + 5000;
+        g_CurrentState = WAITFORIR;
 
       }
       break;
-
-    case WEIGHTCOLLECTION:
-    //  pick up weight 
-    // if (!flag_collection)
-    // {
-    //   flag_collection = true;
-    //   firstOdom = GetOdom();
-    // }
-    // if (GetOdom() >= firstOdom + 200  || get_infrared())
-    //{
+    case WAITFORIR:
+      
+      if (!get_infrared()) {
+        //unsigned long funcTimer = millis();
+        MoveForwardAvoid(5);
+        //Serial.println(millis() - funcTimer);
+        // RunCombineMotors(10);
+        if (millis() > collection_watchdog) {
+          g_CurrentState = SEARCHING;
+        }
+      } else {
+        Serial.println("IR DETECTION");
+        delay(50);
+        MoveForward(0);
+        g_CurrentState = CHECKINDUCTIVE;
+      }
+      break;
+    case CHECKINDUCTIVE:
+      //  pick up weight 
+      // if (!flag_collection)
+      // {
+      //   flag_collection = true;
+      //   firstOdom = GetOdom();
+      // }
+      // if (GetOdom() >= firstOdom + 200  || get_infrared())
+      //{
       // check real weight
+      //}
+      delay(100);
+      read_inductive();
+      move_timer = millis();
+
       if (get_inductive())
       {
-        Serial.println("INDUCTIVE DETECTION");
-        frontGateHalfOpen();
-        delay(20);
-        MoveForward(5);
-        delay(3000);
-        MoveForward(0);
-        frontGateClose();
-        delay(1000);
-        frontGateCentre();
-        g_CurrentState = SEARCHING;
+        g_CurrentState = TARGETCOLLECTION;
+        Serial.println("Target!");
       }
       else
       {
-        frontGateHalfClose();
-        delay(20);
-        MoveForward(5);
-        delay(3000);
-        MoveForward(0);
-        frontGateOpen();
-        delay(1000);
+        g_CurrentState = DUMMYREJECTION;
+        Serial.println("Dummy!");
+      }
+      
+      break;
+
+    case TARGETCOLLECTION:
+      unsigned long new_time = millis();
+      
+      //Sequence is written in reverse order
+      if (new_time + 750 > move_timer) {          //FOURTH  Wait 100ms
         frontGateCentre();
         g_CurrentState = SEARCHING;
+      } else if (new_time + 650 > move_timer) {   //THIRD   Wait 500ms
+        MoveForward(0);
+        frontGateClose();
+      } else if (new_time + 150 > move_timer) {   //SECOND  Wait 100ms
+        MoveForward(5);
+      } else if (new_time + 50 > move_timer) {    //FIRST   Wait 50ms
+        frontGateHalfOpen();
       }
-    //}
-    break;
+    
+      break;
+
+    case DUMMYREJECTION:
+      unsigned long new_time = millis();
+      
+      //Sequence is written in reverse order so the tasks occur once
+      if (new_time + 750 > move_timer) {          //FOURTH  Wait 100ms
+        frontGateCentre();
+        g_CurrentState = SEARCHING;
+      } else if (new_time + 650 > move_timer) {   //THIRD   Wait 500ms
+        MoveForward(0);
+        frontGateOpen();
+      } else if (new_time + 150 > move_timer) {   //SECOND  Wait 100ms
+        MoveForward(5);
+      } else if (new_time + 50 > move_timer) {    //FIRST   Wait 50ms
+        frontGateHalfClose();
+      }
+
+      break;
+
     case RETURNHOME:
       // printf("High level");
       if (!g_moved){
