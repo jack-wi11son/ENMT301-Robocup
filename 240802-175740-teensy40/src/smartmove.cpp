@@ -34,6 +34,10 @@ bool g_obstacleLeft = false;
 bool f_LeftAvoid = false;
 bool f_RightAvoid = false;
 
+// move to distance gloabls
+int movegoal;
+bool goalflag;
+
 void CalcPos(void)
 {
   int32_t currentOdom = GetOdom();
@@ -147,4 +151,22 @@ int MoveTo(int xPos, int yPos, int speed)
     return 1;
   }
   
+}
+
+int MoveForwardsDistance(int distance, int speed)
+{
+  if (!goalFlag) {
+    movegoal = GetOdom() + distance;
+    goalflag = true;
+    return 0;
+  } else {
+    if (movegoal > GetOdom) {
+        MoveForward(speed);
+        return 0;
+      } else {
+        goalflag = false;
+        return 1;
+      }
+    }
+
 }
