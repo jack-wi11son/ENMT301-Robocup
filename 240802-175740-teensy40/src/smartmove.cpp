@@ -155,7 +155,7 @@ int MoveTo(int xPos, int yPos, int speed)
 
 int MoveForwardsDistance(int distance, int speed)
 {
-  if (!goalFlag) {
+  if (!goalflag) {
     movegoal = GetOdom() + distance;
     goalflag = true;
     return 0;

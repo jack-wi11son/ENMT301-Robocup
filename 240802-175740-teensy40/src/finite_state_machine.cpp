@@ -37,6 +37,8 @@ int firstOdom;
 static unsigned long collection_watchdog = 0;
 static unsigned long move_timer = 0;
 
+unsigned long new_time;
+
 void runStateMachine(void) 
 {
 //   if (millis() > RUN_TIME) {
@@ -90,7 +92,7 @@ void runStateMachine(void)
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
-        MoveForwardAvoid(5);
+        MoveForwardAvoid(7);
         //Serial.println(millis() - funcTimer);
         // RunCombineMotors(10);
         if (millis() > collection_watchdog) {
@@ -132,36 +134,36 @@ void runStateMachine(void)
       break;
 
     case TARGETCOLLECTION:
-      unsigned long new_time = millis();
+      new_time = millis();
       
       //Sequence is written in reverse order
-      if (new_time + 750 > move_timer) {          //FOURTH  Wait 100ms
+      if (new_time  > move_timer + 2550) {          //FOURTH  Wait 300ms
         frontGateCentre();
         g_CurrentState = SEARCHING;
-      } else if (new_time + 650 > move_timer) {   //THIRD   Wait 500ms
+      } else if (new_time  > move_timer + 1550) {   //THIRD   Wait 500ms
         MoveForward(0);
         frontGateClose();
-      } else if (new_time + 150 > move_timer) {   //SECOND  Wait 100ms
-        MoveForward(5);
-      } else if (new_time + 50 > move_timer) {    //FIRST   Wait 50ms
+      } else if (new_time  > move_timer + 550) {   //SECOND  Wait 200ms
+        MoveForward(7);
+      } else if (new_time  > move_timer + 50) {    //FIRST   Wait 50ms
         frontGateHalfOpen();
       }
     
       break;
 
     case DUMMYREJECTION:
-      unsigned long new_time = millis();
+      new_time = millis();
       
       //Sequence is written in reverse order so the tasks occur once
-      if (new_time + 750 > move_timer) {          //FOURTH  Wait 100ms
+      if (new_time  > move_timer + 2550) {          //FOURTH  Wait 300ms
         frontGateCentre();
         g_CurrentState = SEARCHING;
-      } else if (new_time + 650 > move_timer) {   //THIRD   Wait 500ms
+      } else if (new_time  > move_timer + 1550) {   //THIRD   Wait 500ms
         MoveForward(0);
         frontGateOpen();
-      } else if (new_time + 150 > move_timer) {   //SECOND  Wait 100ms
-        MoveForward(5);
-      } else if (new_time + 50 > move_timer) {    //FIRST   Wait 50ms
+      } else if (new_time > move_timer + 550) {   //SECOND  Wait 200ms
+        MoveForward(7);
+      } else if (new_time > move_timer + 50) {    //FIRST   Wait 50ms
         frontGateHalfClose();
       }
 
