@@ -24,7 +24,7 @@
 
 void setWeightDetection(bool center, bool left, bool right);
 
-bool isObjectDetectedByUltrasound(int, int);
+bool isObjectDetectedByTof(int, int, int);
 
 void weight_scan(void);
 

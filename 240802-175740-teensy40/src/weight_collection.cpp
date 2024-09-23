@@ -34,47 +34,52 @@ void setWeightDetection(bool center, bool left, bool right) {
     isWeightDetectedRight = right;
 }
 
-bool isObjectDetectedByUltrasound(int ultrasoundValue, int tofValue) {
-    return ultrasoundValue < (tofValue - DIST_TOF_ULTRA);
+bool isObjectDetectedByTof(int tofbottom, int tofLeftcentreValue, int tofRightcentreValue) {
+    return tofbottom < (min(tofLeftcentreValue, tofRightcentreValue));
 }
 
 void weight_scan() {
-    int ultrasoundLeft = GetUltrasoundLeft();
-    int ultrasoundRight = GetUltrasoundRight();
-    int tofCenter = TofcentreValue();
+    int tofbottomleft = TofbottomLeftValue();
+    int tofbottomright = TofbottomRightValue();
+    int tofLeftcentre = TofLeftCentreValue();
+    int tofRightcentre = TofRightCentreValue();
     //Serial.println("Collecting weight \n");
     
 
-    if (tofCenter > MAX_TOF_DIST) {
-        tofCenter = MAX_TOF_DIST;
+    if (tofLeftcentre > MAX_TOF_DIST) {
+        tofLeftcentre = MAX_TOF_DIST;
+    }
+
+    if (tofRightcentre > MAX_TOF_DIST) {
+        tofRightcentre = MAX_TOF_DIST;
     }
 
    // Serial.println(tofCenter);
    //Left Sensor -> Rotate RIGHT is using convention of ultrasound sensors facing inwards
 
-    if (1) { // isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter) && isObjectDetectedByUltrasound(ultrasoundRight, tofCenter)
+    if (isObjectDetectedByTof(tofbottomleft, tofLeftcentre, tofRightcentre) || isObjectDetectedByTof(tofbottomright, tofLeftcentre, tofRightcentre)) { // 
     //Serial.println(ultrasoundLeft);
    // Serial.println(ultrasoundRight);
-        if (ultrasoundLeft < ultrasoundRight) {
+        if (tofbottomleft < tofbottomright) {
             setWeightDetection(false, true, false);
             Serial.println("Left Sensor -> Rotate RIGHT");
-        } else if (ultrasoundRight < (ultrasoundLeft - MAX_ULTRA_DIFF)) {
+        } else if (tofbottomright <= (tofbottomleft)) {
             setWeightDetection(false, false, true);
             Serial.println("Right Sensor -> Rotate LEFT");
         }  else {
             setWeightDetection(true, false, false);
            // Serial.println("Move forward");
         }
-    }      else if (isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter) && !isObjectDetectedByUltrasound(ultrasoundRight, tofCenter)) {
-        setWeightDetection(false, true, false);
-        Serial.println("Left Sensor -> Rotate RIGHT");
-    } else if (isObjectDetectedByUltrasound(ultrasoundRight, tofCenter) && !isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter)) {
-        setWeightDetection(false, false, true);
-        Serial.println("Right Sensor -> Rotate LEFT");
-    } else {
-        setWeightDetection(false, false, false);
-        Serial.println( "No Object Detected");
-    } 
+    }   //   else if (isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter) && !isObjectDetectedByUltrasound(ultrasoundRight, tofCenter)) {
+    //    setWeightDetection(false, true, false);
+     //   Serial.println("Left Sensor -> Rotate RIGHT");
+  //  } else if (isObjectDetectedByUltrasound(ultrasoundRight, tofCenter) && !isObjectDetectedByUltrasound(ultrasoundLeft, tofCenter)) {
+   //     setWeightDetection(false, false, true);
+   //     Serial.println("Right Sensor -> Rotate LEFT");
+   // } else {
+   //     setWeightDetection(false, false, false);
+   //     Serial.println( "No Object Detected");
+  //  } 
 }
 
 

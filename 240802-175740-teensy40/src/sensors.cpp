@@ -21,7 +21,7 @@ const byte SX1509_ADDRESS = 0x3F;
 #define VL53L1X_ADDRESS_START 0x30
 
 // The number of sensors in your system.
-const uint8_t sensorCount = 3;
+const uint8_t sensorCount = 6;
 
 // The Arduino pin connected to the XSHUT pin of each sensor.
 const uint8_t xshutPins[8] = {0,1,2,3,4,5,6,7};
@@ -114,9 +114,14 @@ void PrintTofSerial(void)
   //Serial.println();
 }
 
-int TofcentreValue (void) 
+int TofLeftCentreValue (void) 
 {
   return sensors[1].read();
+}
+
+int TofRightCentreValue (void)
+{
+  return sensors[3].read();
 }
 
 int TofleftValue (void) 
@@ -127,6 +132,16 @@ int TofleftValue (void)
 int TofrightValue (void) 
 {
   return sensors[2].read();
+}
+
+int TofbottomLeftValue (void)
+{
+  return sensors[4].read();
+}
+
+int TofbottomRightValue (void)
+{
+  return sensors[5].read();
 }
 
 void IMUsetup (void) 

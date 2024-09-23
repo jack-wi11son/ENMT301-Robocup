@@ -51,11 +51,17 @@ void TofSensorInit(void);
 //prints tof readings to serial
 void PrintTofSerial(void);
 
-int TofcentreValue (void);
+int TofLeftCentreValue (void);
+
+int TofRightCentreValue (void);
 
 int TofleftValue (void);
 
 int TofrightValue (void);
+
+int TofbottomLeftValue (void);
+
+int TofbottomRightValue (void);
 
 void IMUsetup(void);
 
