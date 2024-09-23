@@ -24,8 +24,6 @@
 
 void setWeightDetection(bool center, bool left, bool right);
 
-bool isObjectDetectedByTof(int, int, int);
-
 void weight_scan(void);
 
 bool GetWeightDetection(void);

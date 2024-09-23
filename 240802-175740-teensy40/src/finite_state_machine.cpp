@@ -26,7 +26,7 @@ enum states {
 
 #define RUN_TIME 1000*60
 
-enum states g_CurrentState = START;
+enum states g_CurrentState = WAITFORIR;
 
 int g_moved = 0;
 int num_weights = 0;
@@ -41,9 +41,12 @@ unsigned long new_time;
 
 void runStateMachine(void) 
 {
-//   if (millis() > RUN_TIME) {
-//     g_CurrentState = RETURNHOME;
-//   }
+  // if (millis() > RUN_TIME) {
+  //   g_CurrentState = RETURNHOME;
+  // }
+  // if (num_weights == 3) {
+  //   g_CurrentState = RETURNHOME;
+  // }
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
@@ -73,28 +76,27 @@ void runStateMachine(void)
       
       break;
     case WEIGHTDETECTION:
-      if (num_weights == 3) {
-        g_CurrentState = RETURNHOME;
-      }
+      
       if (GetWeightDetectionLeft()) {
-        TurnLeft(10);
-      }
-      if (GetWeightDetectionRight()) {
-        TurnRight(10);
-      }
-      if (GetWeightDetectionCenter()) {
+        Serial.println("left");
+        TurnLeft(7);
+      } else if (GetWeightDetectionRight()) {
+        Serial.println("right");
+        TurnRight(7);
+      } else if (GetWeightDetectionCenter()) {
+        Serial.println("centre");
         collection_watchdog = millis() + 5000;
         g_CurrentState = WAITFORIR;
-
+      } else {
+        g_CurrentState = SEARCHING;
       }
+      
       break;
     case WAITFORIR:
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
         MoveForwardAvoid(7);
-        //Serial.println(millis() - funcTimer);
-        // RunCombineMotors(10);
         if (millis() > collection_watchdog) {
           g_CurrentState = SEARCHING;
         }
@@ -106,16 +108,6 @@ void runStateMachine(void)
       }
       break;
     case CHECKINDUCTIVE:
-      //  pick up weight 
-      // if (!flag_collection)
-      // {
-      //   flag_collection = true;
-      //   firstOdom = GetOdom();
-      // }
-      // if (GetOdom() >= firstOdom + 200  || get_infrared())
-      //{
-      // check real weight
-      //}
       delay(100);
       read_inductive();
       move_timer = millis();

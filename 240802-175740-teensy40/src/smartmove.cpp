@@ -73,10 +73,10 @@ void CheckObstacles(void)
 void MoveForwardAvoid(int speed)
 {
   if ((TofcentreValue() < 600) | (TofleftValue() < 200) | (TofrightValue() < 200)) {
-if (TofleftValue() < STUCK_THRESHOLD && TofcentreValue() < STUCK_THRESHOLD && TofrightValue() < STUCK_THRESHOLD) {
+    if (TofleftValue() < STUCK_THRESHOLD && TofcentreValue() < STUCK_THRESHOLD && TofrightValue() < STUCK_THRESHOLD) {
       MoveBackward(speed); 
     } else
-    if (TofleftValue() > TofrightValue()) {
+    if (TofleftValue() < TofrightValue()) {
       TurnRight(speed);
     } else {
       TurnLeft(speed);
