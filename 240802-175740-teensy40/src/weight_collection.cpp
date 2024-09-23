@@ -62,10 +62,10 @@ void weight_scan() {
    // Serial.println(ultrasoundRight);
         if (tofbottomleft < tofbottomright) {
             setWeightDetection(false, true, false);
-            Serial.println("Left Sensor -> Rotate RIGHT");
+           // Serial.println("Left Sensor -> Rotate RIGHT");
         } else if (tofbottomright <= (tofbottomleft)) {
             setWeightDetection(false, false, true);
-            Serial.println("Right Sensor -> Rotate LEFT");
+          //  Serial.println("Right Sensor -> Rotate LEFT");
         }  else {
             setWeightDetection(true, false, false);
            // Serial.println("Move forward");

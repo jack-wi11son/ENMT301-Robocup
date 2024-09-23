@@ -13,6 +13,7 @@
 
 #include <Wire.h>
 #include <VL53L1X.h>
+#include <VL53L0X.h>
 #include <SparkFunSX1509.h>
 
 #include <Adafruit_Sensor.h>
@@ -50,6 +51,8 @@ void TofSensorInit(void);
 
 //prints tof readings to serial
 void PrintTofSerial(void);
+
+int TofcentreValue(void);
 
 int TofLeftCentreValue (void);
 

@@ -17,23 +17,31 @@ static bool infrared_value = 0;
 const uint8_t inductive_pin = 20;
 static bool inductive_value = 0;
 
+
+
 const byte SX1509_ADDRESS = 0x3F;
-#define VL53L1X_ADDRESS_START 0x30
+#define VL53L0X_ADDRESS_START 0x30
+#define VL53L1X_ADDRESS_START 0x35
+
 
 // The number of sensors in your system.
-const uint8_t sensorCount = 6;
+const uint8_t sensorCountL0 = 2;
+const uint8_t sensorCountL1 = 4;
 
 // The Arduino pin connected to the XSHUT pin of each sensor.
-const uint8_t xshutPins[8] = {0,1,2,3,4,5,6,7};
+const uint8_t xshutPinsL0[8] = {7,2,5,6,7};
+const uint8_t xshutPinsL1[8] = {0,1,3,4};
 
 SX1509 io; // Create an SX1509 object to be used throughout
-VL53L1X sensors[sensorCount];
+VL53L0X sensorsL0[sensorCountL0];
+VL53L1X sensorsL1[sensorCountL1];
 
-uint16_t BNO055_SAMPLERATE_DELAY_MS = 100;
+
+
 
 // Check I2C device address and correct line below (by default address is 0x29 or 0x28)
-//                                   id, address
-Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28);
+//                                   id, address, wire
+Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28, &Wire1);
 
 
 // colour sensor setup
@@ -65,31 +73,33 @@ int write_index = 0;
 void TofSensorInit(void){
 
   io.begin(SX1509_ADDRESS);
+
+  Wire.begin();
   Wire.setClock(400000); // use 400 kHz I2C
 
   // Disable/reset all sensors by driving their XSHUT pins low.
-  for (uint8_t i = 0; i < sensorCount; i++)
+  for (uint8_t i = 0; i < 8; i++)
   {
-    io.pinMode(xshutPins[i], OUTPUT);
-    io.digitalWrite(xshutPins[i], LOW);
-    //pinMode(xshutPins[i], OUTPUT);
-    //digitalWrite(xshutPins[i], LOW);
+    io.pinMode(xshutPinsL0[i], OUTPUT);
+    io.digitalWrite(xshutPinsL0[i], LOW);
+    io.pinMode(xshutPinsL1[i], OUTPUT);
+    io.digitalWrite(xshutPinsL1[i], LOW);
   }
 
-  // Enable, initialize, and start each sensor, one by one.
-  for (uint8_t i = 0; i < sensorCount; i++)
+  // L1 Enable, initialize, and start each sensor, one by one.
+  for (uint8_t i = 0; i < sensorCountL1; i++)
   {
     // Stop driving this sensor's XSHUT low. This should allow the carrier
     // board to pull it high. (We do NOT want to drive XSHUT high since it is
     // not level shifted.) Then wait a bit for the sensor to start up.
     //pinMode(xshutPins[i], INPUT);
-    io.digitalWrite(xshutPins[i], HIGH);
+    io.digitalWrite(xshutPinsL1[i], HIGH);
     delay(10);
 
-    sensors[i].setTimeout(500);
-    if (!sensors[i].init())
+    sensorsL1[i].setTimeout(500);
+    if (!sensorsL1[i].init())
     {
-      Serial.print("Failed to detect and initialize sensor ");
+      Serial.print("Failed to detect and initialize sensor L1 ");
       Serial.println(i);
       while (1);
     }
@@ -97,51 +107,92 @@ void TofSensorInit(void){
     // Each sensor must have its address changed to a unique value other than
     // the default of 0x29 (except for the last one, which could be left at
     // the default). To make it simple, we'll just count up from 0x2A.
-    sensors[i].setAddress(0x30 + i);
+    sensorsL1[i].setAddress(VL53L1X_ADDRESS_START + i);
 
-    sensors[i].startContinuous(50);
+    sensorsL1[i].startContinuous(50);
   }
+
+  // L0 Enable, initialize, and start each sensor, one by one.
+  for (uint8_t i = 0; i < sensorCountL0; i++)
+  {
+    // Stop driving this sensor's XSHUT low. This should allow the carrier
+    // board to pull it high. (We do NOT want to drive XSHUT high since it is
+    // not level shifted.) Then wait a bit for the sensor to start up.
+    //pinMode(xshutPins[i], INPUT);
+    io.digitalWrite(xshutPinsL0[i], HIGH);
+    delay(10);
+
+    sensorsL0[i].setTimeout(500);
+    if (!sensorsL0[i].init())
+    {
+      Serial.print("Failed to detect and initialize sensor L0 ");
+      Serial.println(i);
+      while (1);
+    }
+
+    // Each sensor must have its address changed to a unique value other than
+    // the default of 0x29 (except for the last one, which could be left at
+    // the default). To make it simple, we'll just count up from 0x2A.
+    sensorsL0[i].setAddress(VL53L0X_ADDRESS_START + i);
+
+    sensorsL0[i].startContinuous(50);
+  }
+
+
 }
 
 void PrintTofSerial(void) 
 {
-  for (uint8_t i = 0; i < sensorCount; i++)
+  for (uint8_t i = 0; i < sensorCountL0; i++)
   {
-    Serial.print(sensors[i].read());
-    if (sensors[i].timeoutOccurred()) { Serial.print(" TIMEOUT"); }
+    Serial.print(sensorsL0[i].readRangeContinuousMillimeters());
+    if (sensorsL0[i].timeoutOccurred()) { Serial.print(" TIMEOUT"); }
     Serial.print('\t');
   }
-  //Serial.println();
+
+  for (uint8_t i = 0; i < sensorCountL1; i++)
+  {
+    Serial.print(sensorsL1[i].read());
+    if (sensorsL1[i].timeoutOccurred()) { Serial.print(" TIMEOUT"); }
+    Serial.print('\t');
+  }
+  
+  Serial.println();
+}
+
+int TofcentreValue(void)
+{
+  return min(sensorsL1[1].read(), sensorsL1[3].read());
 }
 
 int TofLeftCentreValue (void) 
 {
-  return sensors[1].read();
+  return sensorsL1[1].read();
 }
 
 int TofRightCentreValue (void)
 {
-  return sensors[3].read();
+  return sensorsL1[0].read();
 }
 
 int TofleftValue (void) 
 {
-  return sensors[0].read();
+  return sensorsL1[2].read();
 }
 
 int TofrightValue (void) 
 {
-  return sensors[2].read();
+  return sensorsL1[3].read();
 }
 
 int TofbottomLeftValue (void)
 {
-  return sensors[4].read();
+  return sensorsL0[1].readRangeContinuousMillimeters();
 }
 
 int TofbottomRightValue (void)
 {
-  return sensors[5].read();
+  return sensorsL0[0].readRangeContinuousMillimeters();
 }
 
 void IMUsetup (void) 

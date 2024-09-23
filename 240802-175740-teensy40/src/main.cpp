@@ -240,7 +240,7 @@ void task_init() {
  //tVictory_dance.enable();
   //tPrintTofserial.enable();
   trunStateMachine.enable();
-  //tPrintEncoderSerial.enable();
+  // tPrintEncoderSerial.enable();
   tImuRefresh.enable();
   tOdomReading.enable();
   tCalcPos.enable();

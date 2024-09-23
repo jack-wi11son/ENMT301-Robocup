@@ -26,7 +26,7 @@ enum states {
 
 #define RUN_TIME 1000*60
 
-enum states g_CurrentState = WEIGHTDETECTION;
+enum states g_CurrentState = START;
 
 int g_moved = 0;
 int num_weights = 0;
