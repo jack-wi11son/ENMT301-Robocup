@@ -47,6 +47,7 @@ void runStateMachine(void)
   // if (num_weights == 3) {
   //   g_CurrentState = RETURNHOME;
   // }
+
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
@@ -68,6 +69,9 @@ void runStateMachine(void)
 
     case SEARCHING:
       MoveForwardAvoid(10);
+      if (get_infrared()) {
+        g_CurrentState = CHECKINDUCTIVE;
+      }
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
         g_CurrentState = WEIGHTDETECTION;
       } 
@@ -96,7 +100,7 @@ void runStateMachine(void)
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
-        MoveForwardAvoid(7);
+        MoveForwardAvoid(8);
         if (millis() > collection_watchdog) {
           g_CurrentState = SEARCHING;
         }
