@@ -47,6 +47,7 @@ void runStateMachine(void)
   // if (num_weights == 3) {
   //   g_CurrentState = RETURNHOME;
   // }
+
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
@@ -68,35 +69,51 @@ void runStateMachine(void)
 
     case SEARCHING:
       MoveForwardAvoid(10);
+      if (get_infrared()) {
+        g_CurrentState = CHECKINDUCTIVE;
+      }
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
         g_CurrentState = WEIGHTDETECTION;
       } 
-      //frontGateCentre();
-      // BackGateClose();
+      frontGateCentre();
+      BackGateClose();
       
       break;
     case WEIGHTDETECTION:
       
       if (GetWeightDetectionLeft()) {
         Serial.println("left");
-        TurnLeft(7);
+        if (TofbottomLeftValue() < 200){
+          // TurnLeft(7);
+          collection_watchdog = millis() + 5000;
+          g_CurrentState = WAITFORIR;
+        }
+        MoveForwardAvoid(7);
       } else if (GetWeightDetectionRight()) {
         Serial.println("right");
-        TurnRight(7);
+        if (TofbottomLeftValue() < 200){
+          // TurnRight(7);
+          collection_watchdog = millis() + 5000;
+          g_CurrentState = WAITFORIR;
+        }
+        MoveForwardAvoid(7);
       } else if (GetWeightDetectionCenter()) {
         Serial.println("centre");
-        collection_watchdog = millis() + 5000;
-        g_CurrentState = WAITFORIR;
+        MoveForwardAvoid(7);
+        if ((TofbottomLeftValue() + TofbottomRightValue())/2 < 400) {
+          collection_watchdog = millis() + 5000;
+          g_CurrentState = WAITFORIR;
+        }
+        
       } else {
         g_CurrentState = SEARCHING;
       }
-      
       break;
     case WAITFORIR:
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
-        MoveForwardAvoid(7);
+        MoveForwardAvoid(8);
         if (millis() > collection_watchdog) {
           g_CurrentState = SEARCHING;
         }
