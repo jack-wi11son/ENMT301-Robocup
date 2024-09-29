@@ -75,22 +75,26 @@ void runStateMachine(void)
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
         g_CurrentState = WEIGHTDETECTION;
       } 
-      //frontGateCentre();
-      // BackGateClose();
+      frontGateCentre();
+      BackGateClose();
       
       break;
     case WEIGHTDETECTION:
       
       if (GetWeightDetectionLeft()) {
         Serial.println("left");
-        if (TofbottomLeftValue() < 150){
-          TurnLeft(7);
+        if (TofbottomLeftValue() < 200){
+          // TurnLeft(7);
+          collection_watchdog = millis() + 5000;
+          g_CurrentState = WAITFORIR;
         }
         MoveForwardAvoid(7);
       } else if (GetWeightDetectionRight()) {
         Serial.println("right");
-        if (TofbottomLeftValue() < 150){
-          TurnRight(7);
+        if (TofbottomLeftValue() < 200){
+          // TurnRight(7);
+          collection_watchdog = millis() + 5000;
+          g_CurrentState = WAITFORIR;
         }
         MoveForwardAvoid(7);
       } else if (GetWeightDetectionCenter()) {
