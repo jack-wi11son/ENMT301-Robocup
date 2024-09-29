@@ -12,12 +12,12 @@
 #include "Arduino.h"
 
 #define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to
-#define STUCK_THRESHOLD 400
+#define STUCK_THRESHOLD 200
 
 //obstacles thressholds 
-#define OBSTACLE_THRESHOLD 500 
-#define OBSTACLE_LEFT_THRESHOLD 400
-#define OBSTACLE_RIGHT_THRESHOLD 400
+#define OBSTACLE_THRESHOLD 300 
+#define OBSTACLE_LEFT_THRESHOLD 200
+#define OBSTACLE_RIGHT_THRESHOLD 200
 
 #define MOVED_THRESHOLD 100
 

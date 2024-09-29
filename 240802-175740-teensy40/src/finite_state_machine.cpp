@@ -83,18 +83,27 @@ void runStateMachine(void)
       
       if (GetWeightDetectionLeft()) {
         Serial.println("left");
-        TurnLeft(7);
+        if (TofbottomLeftValue() < 150){
+          TurnLeft(7);
+        }
+        MoveForwardAvoid(7);
       } else if (GetWeightDetectionRight()) {
         Serial.println("right");
-        TurnRight(7);
+        if (TofbottomLeftValue() < 150){
+          TurnRight(7);
+        }
+        MoveForwardAvoid(7);
       } else if (GetWeightDetectionCenter()) {
         Serial.println("centre");
-        collection_watchdog = millis() + 5000;
-        g_CurrentState = WAITFORIR;
+        MoveForwardAvoid(7);
+        if ((TofbottomLeftValue() + TofbottomRightValue())/2 < 400) {
+          collection_watchdog = millis() + 5000;
+          g_CurrentState = WAITFORIR;
+        }
+        
       } else {
         g_CurrentState = SEARCHING;
       }
-      
       break;
     case WAITFORIR:
       

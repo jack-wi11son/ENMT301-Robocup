@@ -11,9 +11,9 @@
 #include "sensors.h"
 
 
-#define MAX_TOF_DIST               800
-#define ERROR_THRESHOLD            300 
-#define CENTRE_ERROR               200
+#define MAX_TOF_DIST               500
+#define ERROR_THRESHOLD            200 
+#define CENTRE_ERROR               150
 #define DIST_TOF_ULTRA             115
 #define MAX_ULTRA_DIFF             100
 
