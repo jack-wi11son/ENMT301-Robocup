@@ -7,7 +7,8 @@
 
 
 #include "sensors.h"
-
+#include <VL53L1X.h>
+#include <VL53L0X.h>
 
 //Digital IR pin
 const uint8_t infrared_pin = 21;
@@ -35,7 +36,6 @@ const uint8_t xshutPinsL1[8] = {0,1,3,4};
 SX1509 io; // Create an SX1509 object to be used throughout
 VL53L0X sensorsL0[sensorCountL0];
 VL53L1X sensorsL1[sensorCountL1];
-
 
 
 
@@ -136,6 +136,10 @@ void TofSensorInit(void){
     sensorsL0[i].setAddress(VL53L0X_ADDRESS_START + i);
 
     sensorsL0[i].startContinuous(50);
+
+    VL53L1_DataInit() 
+    VL53L1_StaticInit() 
+    // VL53L1X_SetDistanceMode ();
   }
 
 

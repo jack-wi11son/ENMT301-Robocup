@@ -15,7 +15,6 @@
 #define ERROR_THRESHOLD            300 
 #define CENTRE_ERROR               200
 #define DIST_TOF_ULTRA             115
-#define MAX_ULTRA_DIFF             100
 
 
 
@@ -25,7 +24,6 @@ bool isWeightDetectedRight = false;
 bool isWeightDetectedCenter = false;
 
 
-// Ultrasounds angled in so if left sensor detects weight that right sensor doesn't -> rotate right not left
 
 void setWeightDetection(bool center, bool left, bool right) {
     isWeightDetected = center || left || right;
@@ -35,24 +33,32 @@ void setWeightDetection(bool center, bool left, bool right) {
 }
 
 void weight_scan() {
+
+  //Getting tof values
   int tofbottomleft = TofbottomLeftValue();
   int tofbottomright = TofbottomRightValue();
   int tofCentre = TofcentreValue();
+
   // assmue no weights
   setWeightDetection(false, false, false);
+
   // check if too far away 
   if ((tofbottomleft > MAX_TOF_DIST) && (tofbottomright > MAX_TOF_DIST)) {
     setWeightDetection(false, false, false);
     return;
   }
-  if ((((tofbottomleft + tofbottomright)/2) < max(tofbottomleft, tofbottomright) + CENTRE_ERROR) 
+
+  if ((((tofbottomleft + tofbottomright) / 2) < max(tofbottomleft, tofbottomright) + CENTRE_ERROR) 
         && (((tofbottomleft + tofbottomright)/2) > max(tofbottomleft, tofbottomright) - CENTRE_ERROR) 
         && (((tofbottomleft + tofbottomright)/2) + ERROR_THRESHOLD < tofCentre)) {
     setWeightDetection(true, false, false);
+    // Weight detected by both bottom weights 
   } else if (tofbottomleft + ERROR_THRESHOLD < tofCentre) {
     setWeightDetection(false, true, false);
+    // Weight detected by left tof
   } else if (tofbottomright + ERROR_THRESHOLD < tofCentre) {
     setWeightDetection(false, false, true);
+    // Weight detected by right tof
   }
 }
 
