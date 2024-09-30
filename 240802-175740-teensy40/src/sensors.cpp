@@ -137,8 +137,6 @@ void TofSensorInit(void){
 
     sensorsL0[i].startContinuous(50);
 
-    VL53L1_DataInit() 
-    VL53L1_StaticInit() 
     // VL53L1X_SetDistanceMode ();
   }
 
