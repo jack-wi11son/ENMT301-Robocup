@@ -31,6 +31,10 @@ void TurnLeft(uint8_t speed);
 
 void TurnRight(uint8_t speed);
 
+void TurnLeftForTime(uint8_t speed, unsigned long duration);
+
+void TurnRightForTime(uint8_t speed, unsigned long duration);
+
 void SetHeadingDeg(float target_heading);
 
 void RunCombineMotors(uint8_t speed);

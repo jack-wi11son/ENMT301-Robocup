@@ -135,6 +135,24 @@ void TurnRight(uint8_t speed)
   g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
 }
 
+void TurnLeftForTime(uint8_t speed, unsigned long duration)
+{
+  TurnLeft(speed);
+  delay(duration);
+  
+  g_rightMotorSpeed = 1500;  
+  g_leftMotorSpeed = 1500;  
+}
+
+void TurnRightForTime(uint8_t speed, unsigned long duration)
+{
+  TurnRight(speed);
+  delay(duration);
+  
+  g_rightMotorSpeed = 1500;  
+  g_leftMotorSpeed = 1500;  
+}
+
 void SetHeadingDeg(float target_heading) {
     // Normalize the target heading to be within [0, 360) range
     target_heading = fmod(target_heading, 360.0);

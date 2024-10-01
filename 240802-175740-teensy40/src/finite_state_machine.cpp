@@ -81,7 +81,8 @@ void runStateMachine(void)
       if (GetWeightDetectionLeft()) {
         Serial.println("left");
         if (TofbottomLeftValue() < 200){
-          // TurnLeft(7);
+          //Turns Left for 500ms at speed 7 then stops turning
+          TurnLeftForTime(7, 500);
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
         }
@@ -89,7 +90,8 @@ void runStateMachine(void)
       } else if (GetWeightDetectionRight()) {
         Serial.println("right");
         if (TofbottomLeftValue() < 200){
-          // TurnRight(7);
+          //Turns Right for 500ms at speed 7 then stops turning
+          TurnRightForTime(7, 500);
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
         }
