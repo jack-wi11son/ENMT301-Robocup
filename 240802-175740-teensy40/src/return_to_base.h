@@ -21,5 +21,9 @@ void CalcHome(void);
 
 int32_t GetDisHome(void);
 
+void setHomeColour(void);
+
+int isHome(void);
+
 
 #endif /* RETURN_TO_BASE_H_ */

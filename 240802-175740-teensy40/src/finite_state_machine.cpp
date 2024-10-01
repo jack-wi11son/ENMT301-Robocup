@@ -7,6 +7,7 @@
 
 #include "finite_state_machine.h"
 #include "weight_collection.h"
+#include "return_to_base.h"
 #include "sensors.h"
 #include "motors.h"
 #include "smartmove.h"
@@ -24,9 +25,9 @@ enum states {
   RETURNHOME,
 };
 
-#define RUN_TIME 1000*60
+#define RUN_TIME 1000*30
 
-enum states g_CurrentState = WAITFORIR;
+enum states g_CurrentState = START;
 
 int g_moved = 0;
 int num_weights = 0;
@@ -41,12 +42,15 @@ unsigned long new_time;
 
 void runStateMachine(void) 
 {
-  // if (millis() > RUN_TIME) {
-  //   g_CurrentState = RETURNHOME;
-  // }
-  // if (num_weights == 3) {
-  //   g_CurrentState = RETURNHOME;
-  // }
+  if (millis() > RUN_TIME) {
+    g_CurrentState = RETURNHOME;
+  }
+  if (num_weights == 3) {
+    g_CurrentState = RETURNHOME;
+  }
+  if (isHome()){
+    g_CurrentState = HOME;
+  }
 
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
@@ -54,21 +58,15 @@ void runStateMachine(void)
       Serial.println("Start State \n");
      // frontGateCentre();
    //   BackGateClose();
+      setHomeColour();
       if (1) {
         g_CurrentState = SEARCHING;
       }
       break;
-    case HOME:
-      // printf("Medium level");
-      // MoveForward(0);
-      Serial.println();
-      Serial.print('\t');
-      Serial.print(get_infrared());
-      Serial.println();
-      break;
 
     case SEARCHING:
       MoveForwardAvoid(10);
+      
       if (get_infrared()) {
         g_CurrentState = CHECKINDUCTIVE;
       }
@@ -77,7 +75,6 @@ void runStateMachine(void)
       } 
       frontGateCentre();
       BackGateClose();
-      
       break;
     case WEIGHTDETECTION:
       
@@ -157,7 +154,7 @@ void runStateMachine(void)
       } else if (new_time  > move_timer + 50) {    //FIRST   Wait 50ms
         frontGateHalfOpen();
       }
-    
+      num_weights += 1;
       break;
 
     case DUMMYREJECTION:
@@ -179,19 +176,27 @@ void runStateMachine(void)
       break;
 
     case RETURNHOME:
-      // printf("High level");
-      if (!g_moved){
+      if (isHome()){
+        g_CurrentState = HOME;
+        g_moved = 0;
+      } else if (!g_moved){
         g_moved = MoveTo(0,0,10);
       }
-      if (num_weights == 3) {
-          float heading = GetHeadingDeg();
-          float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
-          SetHeadingDeg(target_heading);
-          BackGateOpen();
-      }
-      g_CurrentState = START;
-      
-
       break;
+
+    case HOME:
+    // do home stuff 
+    if (num_weights != 0) {
+      float heading = GetHeadingDeg();
+      float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
+      SetHeadingDeg(target_heading);
+      BackGateOpen();
+      num_weights = 0;
+      g_CurrentState = SEARCHING;
+    } else {
+      g_CurrentState = SEARCHING;
+      MoveForwardAvoid(0);
+    }
+    break;
   }
 }

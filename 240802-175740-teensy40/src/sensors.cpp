@@ -7,8 +7,6 @@
 
 
 #include "sensors.h"
-#include <VL53L1X.h>
-#include <VL53L0X.h>
 
 //Digital IR pin
 const uint8_t infrared_pin = 21;
@@ -69,6 +67,9 @@ float g_headingDeg;
 long g_acmbuffer[BUFFER_SIZE];
 long g_bcmbuffer[BUFFER_SIZE];
 int write_index = 0;
+
+// colour array
+int g_currentcolour[3];
 
 void TofSensorInit(void){
 
@@ -137,8 +138,6 @@ void TofSensorInit(void){
 
     sensorsL0[i].startContinuous(50);
 
-    VL53L1_DataInit() 
-    VL53L1_StaticInit() 
     // VL53L1X_SetDistanceMode ();
   }
 
@@ -442,22 +441,22 @@ void read_colour(void)
 
   tcs.setInterrupt(true);  // turn off LED
   
-  //Serial.print("C:\t"); Serial.print(clear);
-  //Serial.print("\tR:\t"); Serial.print(red);
-  //Serial.print("\tG:\t"); Serial.print(green);
-  //Serial.print("\tB:\t"); Serial.print(blue);
-
-  // Figure out some basic hex code for visualization
   uint32_t sum = clear;
   float r, g, b;
   r = red; r /= sum;
   g = green; g /= sum;
   b = blue; b /= sum;
   r *= 256; g *= 256; b *= 256;
-  //Serial.print("\t");
-  //Serial.print((int)r, HEX); Serial.print((int)g, HEX); Serial.print((int)b, HEX);
-  //Serial.println();
+  
+  g_currentcolour[0] = r; g_currentcolour[1] = g; g_currentcolour[2] = b;
 }
+
+int* getColour(void)
+{
+  return g_currentcolour;
+}
+
+
 
 void init_infrared(void)
 {

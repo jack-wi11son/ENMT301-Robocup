@@ -92,4 +92,6 @@ void colourSetup(void);
 
 void read_colour(void);
 
+int* getColour(void);
+
 #endif /* SENSORS_H_ */

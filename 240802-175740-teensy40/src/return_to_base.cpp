@@ -21,6 +21,10 @@
 float g_HeadingHome;
 int32_t g_DistanceHome;
 
+#define HOME_ERROR 10
+int homeColour[3];
+
+
 // Return to home base
 void return_to_base(void){
   if ((g_HeadingHome - GetHeadingRad()) < -1 * DEADBAND_ANGLE){
@@ -72,6 +76,22 @@ void CalcHome(void)
 int32_t GetDisHome(void)
 {
   return g_DistanceHome;
+}
+
+void setHomeColour(void)
+{
+  read_colour();
+  int* colour = getColour(); 
+  memcpy(homeColour, colour, 3 * sizeof(int)); 
+}
+
+int isHome(void)
+{
+  int* colour = getColour();
+
+  return((abs(colour[0]-homeColour[0]) <= HOME_ERROR )
+          && (abs(colour[1]-homeColour[1]) <= HOME_ERROR)
+          && (abs(colour[2]-homeColour[2]) <= HOME_ERROR));
 }
 
 
