@@ -42,15 +42,15 @@ unsigned long new_time;
 
 void runStateMachine(void) 
 {
-  if (millis() > RUN_TIME) {
-    g_CurrentState = RETURNHOME;
-  }
-  if (num_weights == 3) {
-    g_CurrentState = RETURNHOME;
-  }
-  if (isHome()){
-    g_CurrentState = HOME;
-  }
+  // if (millis() > RUN_TIME) {
+  //   g_CurrentState = RETURNHOME;
+  // }
+  // if (num_weights == 3) {
+  //   g_CurrentState = RETURNHOME;
+  // }
+  // if (isHome()){
+  //   g_CurrentState = HOME;
+  // }
 
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {

@@ -39,13 +39,13 @@ enum PinAssignments {
 #define FRONTGATE_PIN 8
 
 #define FRONT_CENTRE 1700
-#define FRONT_CLOSE 1000
-#define FRONT_OPEN 2300
+#define FRONT_CLOSE 800
+#define FRONT_OPEN 2500
 #define FRONT_HALF_OPEN 2100
 #define FRONT_HALF_CLOSE 1350
 
 #define BACKOPEN 2150
-#define BACKCLOSED 1650
+#define BACKCLOSED 1750
 
 typedef enum {
   CENTRE,
@@ -138,6 +138,7 @@ void TurnRight(uint8_t speed)
 void TurnLeftForTime(uint8_t speed, unsigned long duration)
 {
   TurnLeft(speed);
+  set_motor();
   delay(duration);
   
   g_rightMotorSpeed = 1500;  
@@ -147,6 +148,7 @@ void TurnLeftForTime(uint8_t speed, unsigned long duration)
 void TurnRightForTime(uint8_t speed, unsigned long duration)
 {
   TurnRight(speed);
+  set_motor();
   delay(duration);
   
   g_rightMotorSpeed = 1500;  
