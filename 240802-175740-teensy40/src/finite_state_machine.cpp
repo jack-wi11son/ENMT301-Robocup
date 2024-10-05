@@ -25,7 +25,7 @@ enum states {
   RETURNHOME,
 };
 
-#define RUN_TIME 1000*30
+#define RUN_TIME 1000*60
 
 enum states g_CurrentState = START;
 
@@ -42,22 +42,22 @@ unsigned long new_time;
 
 void runStateMachine(void) 
 {
-  // if (millis() > RUN_TIME) {
-  //   g_CurrentState = RETURNHOME;
-  // }
-  // if (num_weights == 3) {
-  //   g_CurrentState = RETURNHOME;
-  // }
-  // if (isHome()){
-  //   g_CurrentState = HOME;
-  // }
+  if (millis() > RUN_TIME) {
+    g_CurrentState = RETURNHOME;
+  }
+  if (num_weights == 3) {
+    g_CurrentState = RETURNHOME;
+  }
+  if (isHome()){
+    g_CurrentState = HOME;
+  }
 
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
       Serial.println("Start State \n");
-     // frontGateCentre();
-   //   BackGateClose();
+      frontGateCentre();
+      BackGateClose();
       setHomeColour();
       if (1) {
         g_CurrentState = SEARCHING;
@@ -82,7 +82,8 @@ void runStateMachine(void)
         Serial.println("left");
         if (TofbottomLeftValue() < 200){
           //Turns Left for 500ms at speed 7 then stops turning
-          TurnLeftForTime(7, 500);
+          // TurnLeftForTime(7, 500);
+          TurnLeft(7);
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
         }
@@ -91,7 +92,8 @@ void runStateMachine(void)
         Serial.println("right");
         if (TofbottomLeftValue() < 200){
           //Turns Right for 500ms at speed 7 then stops turning
-          TurnRightForTime(7, 500);
+          // TurnRightForTime(7, 500);
+          TurnRight(7);
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
         }
@@ -197,7 +199,7 @@ void runStateMachine(void)
       g_CurrentState = SEARCHING;
     } else {
       g_CurrentState = SEARCHING;
-      MoveForwardAvoid(0);
+      MoveForwardAvoid(10);
     }
     break;
   }

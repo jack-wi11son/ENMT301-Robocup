@@ -35,6 +35,8 @@ SX1509 io; // Create an SX1509 object to be used throughout
 VL53L0X sensorsL0[sensorCountL0];
 VL53L1X sensorsL1[sensorCountL1];
 
+int Tofarray[6] = {0};
+
 
 
 // Check I2C device address and correct line below (by default address is 0x29 or 0x28)
@@ -148,54 +150,74 @@ void PrintTofSerial(void)
 {
   for (uint8_t i = 0; i < sensorCountL0; i++)
   {
-    Serial.print(sensorsL0[i].readRangeContinuousMillimeters());
-    if (sensorsL0[i].timeoutOccurred()) { Serial.print(" TIMEOUT"); }
+    Serial.print(Tofarray[i+4]);
     Serial.print('\t');
   }
 
   for (uint8_t i = 0; i < sensorCountL1; i++)
   {
-    Serial.print(sensorsL1[i].read());
-    if (sensorsL1[i].timeoutOccurred()) { Serial.print(" TIMEOUT"); }
+    Serial.print(Tofarray[i]);
     Serial.print('\t');
+
   }
   
   Serial.println();
 }
 
+void updateTof(void)
+{
+  for (uint8_t i = 0; i < sensorCountL0; i++)
+  {
+    Tofarray[i+4] = sensorsL0[i].readRangeContinuousMillimeters(); 
+    if (sensorsL0[i].timeoutOccurred()) { Serial.print(" L0 TIMEOUT"); }
+  }
+
+  for (uint8_t i = 0; i < sensorCountL1; i++)
+  {
+    Tofarray[i] = sensorsL1[i].read(false);
+    if (sensorsL1[i].timeoutOccurred()) { Serial.print(" L1 TIMEOUT"); }
+  }
+  // Tofarray[0] = sensorsL1[0].read();  
+  // Tofarray[1] = sensorsL1[1].read();  
+  // Tofarray[2] = sensorsL1[2].read();  
+  // Tofarray[3] = sensorsL1[3].read();  
+  // Tofarray[4] = sensorsL0[0].readRangeContinuousMillimeters();  
+  // Tofarray[5] = sensorsL0[1].readRangeContinuousMillimeters();
+}
+
 int TofcentreValue(void)
 {
-  return min(sensorsL1[1].read(), sensorsL1[3].read());
+  return min(Tofarray[1], Tofarray[3]);
 }
 
 int TofLeftCentreValue (void) 
 {
-  return sensorsL1[1].read();
+  return Tofarray[1];
 }
 
 int TofRightCentreValue (void)
 {
-  return sensorsL1[0].read();
+  return Tofarray[0];
 }
 
 int TofleftValue (void) 
 {
-  return sensorsL1[2].read();
+  return Tofarray[2];
 }
 
 int TofrightValue (void) 
 {
-  return sensorsL1[3].read();
+  return Tofarray[3];
 }
 
 int TofbottomLeftValue (void)
 {
-  return sensorsL0[1].readRangeContinuousMillimeters();
+  return Tofarray[5];
 }
 
 int TofbottomRightValue (void)
 {
-  return sensorsL0[0].readRangeContinuousMillimeters();
+  return Tofarray[4];
 }
 
 void IMUsetup (void) 

@@ -72,11 +72,16 @@ void CheckObstacles(void)
 */
 void MoveForwardAvoid(int speed)
 {
-  if ((TofcentreValue() < 600) | (TofleftValue() < 200) | (TofrightValue() < 200)) {
-    if (TofleftValue() < STUCK_THRESHOLD && TofcentreValue() < STUCK_THRESHOLD && TofrightValue() < STUCK_THRESHOLD) {
+  int centre = TofcentreValue();
+  int left = TofleftValue();
+  int right = TofrightValue(); 
+
+  if ((centre < 350) | (left < 100) | (right < 100)) {
+    // Serial.println(TofcentreValue());
+    if (left < STUCK_THRESHOLD && centre < STUCK_THRESHOLD && right < STUCK_THRESHOLD) {
       MoveBackward(speed); 
     } else
-    if (TofleftValue() < TofrightValue()) {
+    if (left < right) {
       TurnRight(speed);
     } else {
       TurnLeft(speed);

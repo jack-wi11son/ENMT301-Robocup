@@ -52,6 +52,8 @@ void TofSensorInit(void);
 //prints tof readings to serial
 void PrintTofSerial(void);
 
+void updateTof(void);
+
 int TofcentreValue(void);
 
 int TofLeftCentreValue (void);

@@ -46,7 +46,7 @@
 #define VICTORY_DANCE_TASK_PERIOD           40
 
 #define PRINT_TOF_SERIAL_TASK_PERIOD        100
-#define RUN_FINITE_STATE_TASK_PERIOD        200
+#define RUN_FINITE_STATE_TASK_PERIOD        50
 #define PRINT_ENCODER_SERIAL_TASK_PERIOD    40
 #define IMU_TASK_PERIOD                     40 
 #define POS_TASK_PERIOD                     100
@@ -54,6 +54,8 @@
 #define ODOMETRY_TASK_PERIOD                40
 #define PRINT_ULTRASOUND_TASK_PERIOD        100
 #define PRINT_WEIGHT_SCAN_TASK_PERIOD       100
+#define UPDATE_TOF_TASK_PERIOD              50
+
 
 
 
@@ -84,6 +86,7 @@
 #define ODOMETRY_NUM_EXECUTE               -1
 #define PRINT_ULTRASOUND_NUM_EXECUTE       -1
 #define PRINT_WEIGHT_SCAN_NUM_EXECUTE      -1
+#define UPDATE_TOF_NUM_EXECUTE             -1
 
 
 // Pin deffinitions
@@ -91,7 +94,7 @@
 
 
 // Serial deffinitions
-#define BAUD_RATE 9600 
+#define BAUD_RATE 115200 
 
 
 //**********************************************************************************
@@ -142,6 +145,7 @@ Task trunStateMachine(RUN_FINITE_STATE_TASK_PERIOD, RUN_FINITE_STATE_NUM_EXECUTE
 
 Task tImuRefresh(IMU_TASK_PERIOD, IMU_NUM_EXECUTE, &IMUloop);
 Task tWeightScan(PRINT_WEIGHT_SCAN_TASK_PERIOD, PRINT_WEIGHT_SCAN_NUM_EXECUTE, &weight_scan);
+Task tUpdateTof(UPDATE_TOF_TASK_PERIOD, UPDATE_TOF_NUM_EXECUTE, &updateTof);
 
 
 
@@ -221,6 +225,7 @@ void task_init() {
   taskManager.addTask(tCalcHome);
   taskManager.addTask(tPrintUltrasound);
   taskManager.addTask(tWeightScan);
+  taskManager.addTask(tUpdateTof);
 
 
 
@@ -238,7 +243,7 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
-  // tPrintTofserial.enable();
+  //tPrintTofserial.enable();
   trunStateMachine.enable();
   // tPrintEncoderSerial.enable();
   tImuRefresh.enable();
@@ -247,6 +252,7 @@ void task_init() {
   tCalcHome.enable();
   // tPrintUltrasound.enable();
   tWeightScan.enable();
+  tUpdateTof.enable();
 
 
  Serial.println("Tasks have been initialised \n");
