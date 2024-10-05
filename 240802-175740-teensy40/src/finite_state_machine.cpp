@@ -42,15 +42,15 @@ unsigned long new_time;
 
 void runStateMachine(void) 
 {
-  if (millis() > RUN_TIME) {
-    g_CurrentState = RETURNHOME;
-  }
-  if (num_weights == 3) {
-    g_CurrentState = RETURNHOME;
-  }
-  if (isHome()){
-    g_CurrentState = HOME;
-  }
+  // if (millis() > RUN_TIME) {
+  //   g_CurrentState = RETURNHOME;
+  // }
+  // if (num_weights == 3) {
+  //   g_CurrentState = RETURNHOME;
+  // }
+  // if (isHome()){
+  //   g_CurrentState = HOME;
+  // }
 
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
@@ -149,14 +149,18 @@ void runStateMachine(void)
       //Sequence is written in reverse order
       if (new_time  > move_timer + 2550) {          //FOURTH  Wait 300ms
         frontGateCentre();
+        Serial.println("40");
         g_CurrentState = SEARCHING;
       } else if (new_time  > move_timer + 1550) {   //THIRD   Wait 500ms
         MoveForward(0);
         frontGateClose();
+        Serial.println("30");
       } else if (new_time  > move_timer + 550) {   //SECOND  Wait 200ms
         MoveForward(7);
+        Serial.println("20");
       } else if (new_time  > move_timer + 50) {    //FIRST   Wait 50ms
         frontGateHalfOpen();
+        Serial.println("10");
       }
       num_weights += 1;
       break;
