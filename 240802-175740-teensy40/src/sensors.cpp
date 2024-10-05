@@ -187,7 +187,7 @@ void updateTof(void)
 
 int TofcentreValue(void)
 {
-  return min(Tofarray[1], Tofarray[3]);
+  return min(Tofarray[1], Tofarray[0]);
 }
 
 int TofLeftCentreValue (void) 

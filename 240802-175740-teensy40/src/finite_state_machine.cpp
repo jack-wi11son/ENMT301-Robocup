@@ -82,26 +82,31 @@ void runStateMachine(void)
         Serial.println("left");
         if (TofbottomLeftValue() < 200){
           //Turns Left for 500ms at speed 7 then stops turning
-          // TurnLeftForTime(7, 500);
-          TurnLeft(7);
+          TurnLeftForTime(7, 200);
+          // TurnLeft(7);
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
+        } else if (TofbottomLeftValue() < 500) {
+          TurnLeftForTime(7, 200);
         }
         MoveForwardAvoid(7);
       } else if (GetWeightDetectionRight()) {
         Serial.println("right");
-        if (TofbottomLeftValue() < 200){
+        if (TofbottomRightValue() < 200){
           //Turns Right for 500ms at speed 7 then stops turning
-          // TurnRightForTime(7, 500);
-          TurnRight(7);
+          TurnRightForTime(7, 200);
+          // TurnRight(7);
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
+        } else if (TofbottomRightValue() < 500) {
+          TurnRightForTime(7, 200);
         }
         MoveForwardAvoid(7);
       } else if (GetWeightDetectionCenter()) {
         Serial.println("centre");
         MoveForwardAvoid(7);
-        if ((TofbottomLeftValue() + TofbottomRightValue())/2 < 400) {
+        if ((TofbottomLeftValue() + TofbottomRightValue())/2 < 300) {
+          Serial.println("DRIVE IN");
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
         }
@@ -114,7 +119,7 @@ void runStateMachine(void)
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
-        MoveForwardAvoid(8);
+        MoveForwardAvoid(7);
         if (millis() > collection_watchdog) {
           g_CurrentState = SEARCHING;
         }

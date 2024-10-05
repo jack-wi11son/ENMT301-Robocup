@@ -75,11 +75,11 @@ void MoveForwardAvoid(int speed)
   int centre = TofcentreValue();
   int left = TofleftValue();
   int right = TofrightValue(); 
-  Serial.print(centre);
+  // Serial.print(centre);
   Serial.print("\t");
-  Serial.print(left);
+  // Serial.print(left);
   Serial.print("\t");
-  Serial.print(right);
+  // Serial.print(right);
   Serial.print("\n");
 
 
