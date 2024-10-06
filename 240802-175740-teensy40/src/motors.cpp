@@ -112,8 +112,8 @@ void set_motor(void) {
 */
 void MoveForward(uint8_t speed) 
 {
-  g_rightMotorSpeed = 1500 - (450 * speed)/ 10;
-  g_leftMotorSpeed = 1500 + (450 * speed)/ 10;
+  g_rightMotorSpeed = 1500 - ((450 * speed)/ 10);
+  g_leftMotorSpeed = 1500 + ((450 * speed)/ 10) - 30;  // Balance drift
 }
 
 void MoveBackward(uint8_t speed)

@@ -42,15 +42,15 @@ unsigned long new_time;
 
 void runStateMachine(void) 
 {
-  // if (millis() > RUN_TIME) {
-  //   g_CurrentState = RETURNHOME;
-  // }
-  // if (num_weights == 3) {
-  //   g_CurrentState = RETURNHOME;
-  // }
-  // if (isHome()){
-  //   g_CurrentState = HOME;
-  // }
+  if (millis() > RUN_TIME) {
+    g_CurrentState = RETURNHOME;
+  }
+  if (num_weights == 3) {
+    g_CurrentState = RETURNHOME;
+  }
+  if (isHome()){
+    g_CurrentState = HOME;
+  }
 
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
@@ -66,6 +66,8 @@ void runStateMachine(void)
 
     case SEARCHING:
       MoveForwardAvoid(10);
+
+      checkRamp();
       
       if (get_infrared()) {
         g_CurrentState = CHECKINDUCTIVE;
@@ -77,29 +79,33 @@ void runStateMachine(void)
       BackGateClose();
       break;
     case WEIGHTDETECTION:
+
+      checkRamp();
       
       if (GetWeightDetectionLeft()) {
         Serial.println("left");
         if (TofbottomLeftValue() < 200){
           //Turns Left for 500ms at speed 7 then stops turning
-          TurnLeftForTime(7, 200);
+          TurnLeftForTime(6, 100);
           // TurnLeft(7);
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
-        } else if (TofbottomLeftValue() < 500) {
-          TurnLeftForTime(7, 200);
+        } else if (TofbottomLeftValue() < 400) {
+          Serial.println("longturnleft");
+          TurnLeftForTime(6, 50);
         }
         MoveForwardAvoid(7);
       } else if (GetWeightDetectionRight()) {
         Serial.println("right");
         if (TofbottomRightValue() < 200){
           //Turns Right for 500ms at speed 7 then stops turning
-          TurnRightForTime(7, 200);
+          TurnRightForTime(6, 100);
           // TurnRight(7);
           collection_watchdog = millis() + 5000;
           g_CurrentState = WAITFORIR;
-        } else if (TofbottomRightValue() < 500) {
-          TurnRightForTime(7, 200);
+        } else if (TofbottomRightValue() < 400) {
+          Serial.println("longturnright");
+          TurnRightForTime(6, 50);
         }
         MoveForwardAvoid(7);
       } else if (GetWeightDetectionCenter()) {
@@ -116,6 +122,10 @@ void runStateMachine(void)
       }
       break;
     case WAITFORIR:
+
+      if (checkRamp()){
+        g_CurrentState = SEARCHING;
+      }
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
@@ -155,6 +165,7 @@ void runStateMachine(void)
       if (new_time  > move_timer + 2550) {          //FOURTH  Wait 300ms
         frontGateCentre();
         Serial.println("40");
+        num_weights += 1;
         g_CurrentState = SEARCHING;
       } else if (new_time  > move_timer + 1550) {   //THIRD   Wait 500ms
         MoveForward(0);
@@ -167,7 +178,7 @@ void runStateMachine(void)
         frontGateHalfOpen();
         Serial.println("10");
       }
-      num_weights += 1;
+
       break;
 
     case DUMMYREJECTION:
@@ -191,6 +202,8 @@ void runStateMachine(void)
     case RETURNHOME:
       if (isHome()){
         g_CurrentState = HOME;
+        resetHomePos();
+        MoveForward(0);
         g_moved = 0;
       } else if (!g_moved){
         g_moved = MoveTo(0,0,10);
@@ -200,12 +213,13 @@ void runStateMachine(void)
     case HOME:
     // do home stuff 
     if (num_weights != 0) {
-      float heading = GetHeadingDeg();
-      float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
-      SetHeadingDeg(target_heading);
-      BackGateOpen();
-      num_weights = 0;
-      g_CurrentState = SEARCHING;
+      // float heading = GetHeadingDeg();
+      // float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
+      // SetHeadingDeg(target_heading);
+      // BackGateOpen();
+      // num_weights = 0;
+      // g_CurrentState = SEARCHING;
+      MoveForward(0);
     } else {
       g_CurrentState = SEARCHING;
       MoveForwardAvoid(10);

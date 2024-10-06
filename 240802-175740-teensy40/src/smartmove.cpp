@@ -7,9 +7,7 @@
 
 
 #include "smartmove.h"
-#include "sensors.h"
-#include "motors.h"
-#include "Arduino.h"
+
 
 #define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to
 #define STUCK_THRESHOLD 200
@@ -48,6 +46,11 @@ void CalcPos(void)
   g_lastHeading = heading;
 }
 
+void resetHomePos(void)
+{
+  g_XPos = g_YPos = 0;
+}
+
 int GetXPos(void)
 {
   return g_XPos;
@@ -76,14 +79,14 @@ void MoveForwardAvoid(int speed)
   int left = TofleftValue();
   int right = TofrightValue(); 
   // Serial.print(centre);
-  Serial.print("\t");
-  // Serial.print(left);
-  Serial.print("\t");
-  // Serial.print(right);
-  Serial.print("\n");
+  // Serial.print("\t");
+  // // Serial.print(left);
+  // Serial.print("\t");
+  // // Serial.print(right);
+  // Serial.print("\n");
 
 
-  if ((centre < 350) | (left < 100) | (right < 100)) {
+  if ((centre < 350) | (left < 200) | (right < 200)) {
     // Serial.println(TofcentreValue());
     if (left < STUCK_THRESHOLD && centre < STUCK_THRESHOLD && right < STUCK_THRESHOLD) {
       MoveBackward(speed); 
@@ -181,4 +184,18 @@ int MoveForwardsDistance(int distance, int speed)
       }
     }
 
+}
+
+uint8_t checkRamp(void)
+{
+  if (TofbottomLeftValue() < 100 && TofbottomRightValue() < 100){
+    MoveBackward(10);
+    set_motor();
+    delay(500);
+
+    TurnLeftForTime(10, 800);
+    return 1;
+  } else {
+    return 0;
+  }
 }

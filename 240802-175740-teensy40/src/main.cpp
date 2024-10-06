@@ -37,7 +37,7 @@
 #define COLOUR_READ_TASK_PERIOD             200
 #define SENSOR_AVERAGE_PERIOD               40
 #define SET_MOTOR_TASK_PERIOD               50
-#define WEIGHT_SCAN_TASK_PERIOD             100
+#define WEIGHT_SCAN_TASK_PERIOD             50
 #define COLLECT_WEIGHT_TASK_PERIOD          40
 #define RETURN_TO_BASE_TASK_PERIOD          40
 #define DETECT_BASE_TASK_PERIOD             40
@@ -243,7 +243,7 @@ void task_init() {
   // tUnload_weights.enable();
  //tCheck_watchdog.enable();
  //tVictory_dance.enable();
-  tPrintTofserial.enable();
+  // tPrintTofserial.enable();
   trunStateMachine.enable();
   // tPrintEncoderSerial.enable();
   tImuRefresh.enable();
