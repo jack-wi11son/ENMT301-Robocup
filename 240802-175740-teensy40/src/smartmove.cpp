@@ -10,7 +10,7 @@
 
 
 #define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to
-#define STUCK_THRESHOLD 200
+#define STUCK_THRESHOLD 300
 
 //obstacles thressholds 
 #define OBSTACLE_THRESHOLD 300 

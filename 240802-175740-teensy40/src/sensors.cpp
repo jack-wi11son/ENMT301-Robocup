@@ -471,6 +471,12 @@ void read_colour(void)
   r *= 256; g *= 256; b *= 256;
   
   g_currentcolour[0] = r; g_currentcolour[1] = g; g_currentcolour[2] = b;
+  Serial.print(g_currentcolour[0]);
+  Serial.print("\t");
+    Serial.print(g_currentcolour[1]);
+  Serial.print("\t");
+    Serial.print(g_currentcolour[2]);
+  Serial.println("");
 }
 
 int* getColour(void)

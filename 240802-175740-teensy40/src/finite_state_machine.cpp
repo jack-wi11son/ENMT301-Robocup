@@ -23,9 +23,10 @@ enum states {
   TARGETCOLLECTION,
   DUMMYREJECTION,
   RETURNHOME,
+  OPPONENTBASE,
 };
 
-#define RUN_TIME 1000 * 30
+#define RUN_TIME 1000 * 90
 
 enum states g_CurrentState = START;
 
@@ -40,17 +41,22 @@ static unsigned long move_timer = 0;
 
 unsigned long new_time;
 
+uint8_t g_playColourflag = 0;
+
 void runStateMachine(void) 
 {
-  if (millis() > RUN_TIME) {
+  if (millis() > RUN_TIME && num_weights > 0 && g_CurrentState == SEARCHING) {
     g_CurrentState = RETURNHOME;
-  }
+  } 
   if (num_weights == 3) {
     g_CurrentState = RETURNHOME;
-    frontGateClose();
-  }
+    frontGateHalfClose();
+  } 
   if (isHome()){
     g_CurrentState = HOME;
+  } 
+  if (!isHome() && !isPlay()) {
+    g_CurrentState = OPPONENTBASE;
   }
 
   Serial.println(g_CurrentState);
@@ -59,7 +65,6 @@ void runStateMachine(void)
       Serial.println("Start State \n");
       frontGateCentre();
       BackGateClose();
-      setHomeColour();
       if (1) {
         g_CurrentState = SEARCHING;
       }
@@ -203,13 +208,11 @@ void runStateMachine(void)
     case RETURNHOME:
       if (isHome()){
         g_CurrentState = HOME;
-        resetHomePos();
         MoveForward(0);
         // g_moved = 0;
       } else {
         Serial.println("Going Home");
         MoveTo(0,0,10);
-        frontGateClose();
       }
       break;
 
@@ -223,8 +226,8 @@ void runStateMachine(void)
       // MOVE FORWARD INTO BASE AND TURN
       MoveForward(7);
       set_motor();
-      delay(500);
-      TurnLeftForTime(10, 1000);
+      delay(600);
+      TurnLeftForTime(10, 2000);
       BackGateOpen();
       frontGateClose();
 
@@ -249,6 +252,8 @@ void runStateMachine(void)
         MoveBackward(10);
         set_motor();
         delay(400);
+
+        resetHomePos();
 
         MoveForward(10);
         set_motor();
@@ -283,6 +288,15 @@ void runStateMachine(void)
       g_CurrentState = SEARCHING;
       MoveForwardAvoid(10);
     }
+    break;
+
+    case OPPONENTBASE:
+      MoveBackward(10);
+      set_motor();
+      delay(400);
+      TurnLeftForTime(10, 2000);
+      g_CurrentState = SEARCHING;
+
     break;
   }
 }

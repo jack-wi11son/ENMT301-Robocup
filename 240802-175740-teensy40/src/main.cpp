@@ -34,7 +34,7 @@
 #define US_READ_TASK_PERIOD                 40
 #define IR_READ_TASK_PERIOD                 100
 #define INDUCTIVE_READ_TASK_PERIOD          100
-#define COLOUR_READ_TASK_PERIOD             200
+#define COLOUR_READ_TASK_PERIOD             500
 #define SENSOR_AVERAGE_PERIOD               40
 #define SET_MOTOR_TASK_PERIOD               50
 #define WEIGHT_SCAN_TASK_PERIOD             50
@@ -169,7 +169,7 @@ void setup() {
   UltrasoundSetup();
   colourSetup();
   init_infrared();
- 
+  setHomeColour();
 }
 
 //**********************************************************************************
