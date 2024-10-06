@@ -25,7 +25,7 @@ enum states {
   RETURNHOME,
 };
 
-#define RUN_TIME 1000*60
+#define RUN_TIME 1000 * 30
 
 enum states g_CurrentState = START;
 
@@ -47,6 +47,7 @@ void runStateMachine(void)
   }
   if (num_weights == 3) {
     g_CurrentState = RETURNHOME;
+    frontGateClose();
   }
   if (isHome()){
     g_CurrentState = HOME;
@@ -204,9 +205,11 @@ void runStateMachine(void)
         g_CurrentState = HOME;
         resetHomePos();
         MoveForward(0);
-        g_moved = 0;
-      } else if (!g_moved){
-        g_moved = MoveTo(0,0,10);
+        // g_moved = 0;
+      } else {
+        Serial.println("Going Home");
+        MoveTo(0,0,10);
+        frontGateClose();
       }
       break;
 
@@ -216,9 +219,65 @@ void runStateMachine(void)
       // float heading = GetHeadingDeg();
       // float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
       // SetHeadingDeg(target_heading);
-      // BackGateOpen();
-      // num_weights = 0;
-      // g_CurrentState = SEARCHING;
+      
+      // MOVE FORWARD INTO BASE AND TURN
+      MoveForward(7);
+      set_motor();
+      delay(500);
+      TurnLeftForTime(10, 1000);
+      BackGateOpen();
+      frontGateClose();
+
+      for (size_t i = 0; i < 10; i++)
+      {
+        MoveBackward(2);
+        set_motor();
+        delay(400);
+        
+        MoveBackward(4);
+        set_motor();
+        delay(200);
+        
+        MoveBackward(6);
+        set_motor();
+        delay(200);
+        
+        MoveBackward(8);
+        set_motor();
+        delay(200);
+
+        MoveBackward(10);
+        set_motor();
+        delay(400);
+
+        MoveForward(10);
+        set_motor();
+        delay(400);
+
+        MoveForward(8);
+        set_motor();
+        delay(200);
+
+        MoveForward(6);
+        set_motor();
+        delay(200);
+
+        MoveForward(4);
+        set_motor();
+        delay(200);
+
+        MoveForward(2);
+        set_motor();
+        delay(400);
+
+        MoveForward(0);
+        set_motor();
+        delay(200);
+      }
+      
+
+      num_weights = 0;
+      g_CurrentState = SEARCHING;
       MoveForward(0);
     } else {
       g_CurrentState = SEARCHING;

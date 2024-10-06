@@ -44,7 +44,7 @@ enum PinAssignments {
 #define FRONT_HALF_OPEN 2100
 #define FRONT_HALF_CLOSE 1350
 
-#define BACKOPEN 2150
+#define BACKOPEN 2250
 #define BACKCLOSED 1750
 
 typedef enum {

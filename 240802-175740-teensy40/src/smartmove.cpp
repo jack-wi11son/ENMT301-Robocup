@@ -157,6 +157,7 @@ int MoveTo(int xPos, int yPos, int speed)
       } else if (headingDifference > DEADBAND_ANGLE) {
         TurnRight(speed);
       } else {
+        Serial.println("No Obstacle heading striaght");
         MoveForwardAvoid(speed);
       }
     }
