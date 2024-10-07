@@ -61,7 +61,7 @@ void runStateMachine(void)
     setPlayColour();
     g_playColourflag = 1;
   } 
-  if (!isHome() && !isPlay() && GetDisHome() > 1000 && g_playColourflag) {
+  if (!isHome() && !isPlay() && GetDisHome() > 1000 && g_playColourflag && GetAngleofAttack() < 4) {
     g_CurrentState = OPPONENTBASE;
   }
 

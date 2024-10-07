@@ -230,13 +230,13 @@ uint8_t checkAngle(void)
     set_motor();
     delay(500);
 
-    TurnLeftForTime(10, 300);
+    TurnLeftForTime(8, 200);
     updateTof();
     weight_scan();
     if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
       weight_flag = 1;
     } else {
-      TurnRightForTime(10, 600);
+      TurnRightForTime(8, 400);
       updateTof();
       weight_scan();
       if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
