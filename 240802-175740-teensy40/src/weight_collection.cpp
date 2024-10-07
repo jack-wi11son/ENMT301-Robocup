@@ -24,7 +24,7 @@ bool isWeightDetectedCenter = false;
 
 // Colour Sensor Globals
 int playColour[3] = {108,73,64};
-#define COLOUR_ERROR 10
+#define COLOUR_ERROR 20
 
 
 
@@ -93,20 +93,16 @@ void collect_weight()
   // Serial.println("Collecting weight \n");
 }
 
+void setPlayColour(void)
+{
+  read_colour();
+  int* colour = getColour(); 
+  memcpy(playColour, colour, 3 * sizeof(int)); 
+}
+
 int isPlay(void)
 {
   int* colour = getColour();
-  // int channel1 = colour[0];
-  // int highrange = channel1 + COLOUR_ERROR;
-  // int lowrange = channel1 - COLOUR_ERROR;
-
-  // if ((colour[1] < highrange) && (colour[1] > lowrange)) {
-  //   if ((colour[2] < highrange) && (colour[2] > lowrange)) {
-  //     return 1;
-  //   }
-  // }
-  // return 0;
-
   return((abs(colour[0]-playColour[0]) <= COLOUR_ERROR )
           && (abs(colour[1]-playColour[1]) <= COLOUR_ERROR)
           && (abs(colour[2]-playColour[2]) <= COLOUR_ERROR));

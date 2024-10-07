@@ -54,12 +54,16 @@ void runStateMachine(void)
   } 
   if (isHome()){
     g_CurrentState = HOME;
+  }
+  if (!g_playColourflag && GetDisHome() > 1000) {
+    setPlayColour();
+    g_playColourflag = 1;
   } 
-  if (!isHome() && !isPlay()) {
+  if (!isHome() && !isPlay() && GetDisHome() > 1000 && g_playColourflag) {
     g_CurrentState = OPPONENTBASE;
   }
 
-  Serial.println(g_CurrentState);
+  // Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
       Serial.println("Start State \n");
@@ -72,7 +76,14 @@ void runStateMachine(void)
 
     case SEARCHING:
       MoveForwardAvoid(10);
+      if (isHit()){
+        MoveBackward(10);
+        set_motor();
+        delay(400);
 
+        TurnLeftForTime(10, 900);
+        ResetHitFalg();
+      }
       checkRamp();
       
       if (get_infrared()) {
@@ -208,6 +219,7 @@ void runStateMachine(void)
     case RETURNHOME:
       if (isHome()){
         g_CurrentState = HOME;
+
         MoveForward(0);
         // g_moved = 0;
       } else {
@@ -224,10 +236,10 @@ void runStateMachine(void)
       // SetHeadingDeg(target_heading);
       
       // MOVE FORWARD INTO BASE AND TURN
-      MoveForward(7);
+      MoveForward(8);
       set_motor();
-      delay(600);
-      TurnLeftForTime(10, 2000);
+      delay(1000);
+      TurnLeftForTime(10, 1800);
       BackGateOpen();
       frontGateClose();
 

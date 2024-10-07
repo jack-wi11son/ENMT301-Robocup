@@ -103,6 +103,15 @@ void MoveForwardAvoid(int speed)
 
 int MoveTo(int xPos, int yPos, int speed)
 {
+  if (isHit()){
+    MoveBackward(10);
+    set_motor();
+    delay(400);
+
+    TurnLeftForTime(10, 900);
+    ResetHitFalg();
+  }
+
   int deltaX = (xPos - g_XPos);
   int deltaY = (yPos - g_YPos);
 
@@ -189,7 +198,7 @@ int MoveForwardsDistance(int distance, int speed)
 
 uint8_t checkRamp(void)
 {
-  if (TofbottomLeftValue() < 100 && TofbottomRightValue() < 100){
+  if (TofbottomLeftValue() < 100 && TofbottomRightValue() < 100 || GetAngleofAttack() > 25){
     MoveBackward(10);
     set_motor();
     delay(500);

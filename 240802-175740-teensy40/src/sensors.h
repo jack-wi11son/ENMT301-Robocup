@@ -72,11 +72,19 @@ void IMUsetup(void);
 
 void IMUloop(void);
 
+void IMUFastLoop(void);
+
+uint8_t isHit(void);
+
+void ResetHitFalg(void);
+
 void IMUprintEvent(sensors_event_t* event);
 
 float GetHeadingDeg(void);
 
 float GetHeadingRad(void);
+
+float GetAngleofAttack(void);
 
 long microsecondsToCentimeters(long microseconds);
 

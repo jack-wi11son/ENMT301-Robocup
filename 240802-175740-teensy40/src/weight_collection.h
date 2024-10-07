@@ -36,6 +36,8 @@ bool GetWeightDetectionCenter(void);
 
 void collect_weight();
 
+void setPlayColour(void);
+
 int isPlay(void);
 
 

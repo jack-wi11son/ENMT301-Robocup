@@ -63,6 +63,12 @@ int g_ultrasoundRight;
 
 //globals for IMU DATA
 float g_headingDeg;
+float g_angleOfAttack;
+float g_XAccel;
+float g_XAccelPrev;
+#define OBS_HIT_THRESHOLD 1.2 * 9.81
+uint8_t g_hitflag =0;
+// float g_YAccel;
 
 //global buffers for ultrasonic filter
 #define BUFFER_SIZE 16
@@ -239,15 +245,16 @@ void IMUsetup (void)
 void IMUloop(void)
 {
   //could add VECTOR_ACCELEROMETER, VECTOR_MAGNETOMETER,VECTOR_GRAVITY...
-  sensors_event_t orientationData , angVelocityData , linearAccelData, magnetometerData, accelerometerData, gravityData;
+  sensors_event_t orientationData; //, angVelocityData , linearAccelData, magnetometerData, accelerometerData, gravityData;
   bno.getEvent(&orientationData, Adafruit_BNO055::VECTOR_EULER);
-  bno.getEvent(&angVelocityData, Adafruit_BNO055::VECTOR_GYROSCOPE);
-  bno.getEvent(&linearAccelData, Adafruit_BNO055::VECTOR_LINEARACCEL);
-  bno.getEvent(&magnetometerData, Adafruit_BNO055::VECTOR_MAGNETOMETER);
-  bno.getEvent(&accelerometerData, Adafruit_BNO055::VECTOR_ACCELEROMETER);
-  bno.getEvent(&gravityData, Adafruit_BNO055::VECTOR_GRAVITY);
+  // bno.getEvent(&angVelocityData, Adafruit_BNO055::VECTOR_GYROSCOPE);
+  // bno.getEvent(&linearAccelData, Adafruit_BNO055::VECTOR_LINEARACCEL);
+  // bno.getEvent(&magnetometerData, Adafruit_BNO055::VECTOR_MAGNETOMETER);
+  // bno.getEvent(&accelerometerData, Adafruit_BNO055::VECTOR_ACCELEROMETER);
+  // bno.getEvent(&gravityData, Adafruit_BNO055::VECTOR_GRAVITY);
 
   g_headingDeg = orientationData.orientation.x;
+  g_angleOfAttack = orientationData.orientation.pitch;
   // Serial.println(g_headingDeg);
 
   // IMUprintEvent(&orientationData);
@@ -277,6 +284,34 @@ void IMUloop(void)
   // Serial.println("--");
   // delay(BNO055_SAMPLERATE_DELAY_MS);
 }
+
+void IMUFastLoop(void)
+{
+  sensors_event_t linearAccelData;
+  bno.getEvent(&linearAccelData, Adafruit_BNO055::VECTOR_LINEARACCEL);
+  g_XAccel = linearAccelData.acceleration.x;
+  // g_YAccel = linearAccelData.acceleration.y;
+
+  if (abs(g_XAccel - g_XAccelPrev) > OBS_HIT_THRESHOLD) {
+    g_hitflag = 1;
+  }
+
+  Serial.println(g_XAccel);
+
+
+}
+
+uint8_t isHit(void)
+{
+  return(g_hitflag);
+}
+
+void ResetHitFalg(void)
+{
+  g_hitflag = 0;
+}
+
+
 
 void IMUprintEvent(sensors_event_t* event) {
   double x = -1000000, y = -1000000 , z = -1000000; //dumb values, easy to spot problem
@@ -341,6 +376,11 @@ float GetHeadingDeg(void)
 float GetHeadingRad(void)
 {
   return (g_headingDeg * PI / 180);
+}
+
+float GetAngleofAttack(void)
+{
+  return(g_angleOfAttack);
 }
 
 long microsecondsToMillimeters(long microseconds)
@@ -471,12 +511,12 @@ void read_colour(void)
   r *= 256; g *= 256; b *= 256;
   
   g_currentcolour[0] = r; g_currentcolour[1] = g; g_currentcolour[2] = b;
-  Serial.print(g_currentcolour[0]);
-  Serial.print("\t");
-    Serial.print(g_currentcolour[1]);
-  Serial.print("\t");
-    Serial.print(g_currentcolour[2]);
-  Serial.println("");
+  // Serial.print(g_currentcolour[0]);
+  // Serial.print("\t");
+  //   Serial.print(g_currentcolour[1]);
+  // Serial.print("\t");
+  //   Serial.print(g_currentcolour[2]);
+  // Serial.println("");
 }
 
 int* getColour(void)

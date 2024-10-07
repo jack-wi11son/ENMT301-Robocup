@@ -49,6 +49,7 @@
 #define RUN_FINITE_STATE_TASK_PERIOD        50
 #define PRINT_ENCODER_SERIAL_TASK_PERIOD    40
 #define IMU_TASK_PERIOD                     40 
+#define IMU_FAST_TASK_PERIOD                10
 #define POS_TASK_PERIOD                     100
 #define HOME_VECTOR_TASK_PERIOD             100
 #define ODOMETRY_TASK_PERIOD                40
@@ -81,6 +82,7 @@
 #define RUN_FINITE_STATE_NUM_EXECUTE       -1
 #define PRINT_ENCODER_SERIAL_NUM_EXECUTE   -1
 #define IMU_NUM_EXECUTE                    -1
+#define IMU_FAST_NUM_EXECUTE               -1
 #define POS_NUM_EXECUTE                    -1
 #define HOME_VECTOR_NUM_EXECUTE            -1
 #define ODOMETRY_NUM_EXECUTE               -1
@@ -144,6 +146,7 @@ Task tCalcHome(HOME_VECTOR_TASK_PERIOD, HOME_VECTOR_NUM_EXECUTE, &CalcHome);
 Task trunStateMachine(RUN_FINITE_STATE_TASK_PERIOD, RUN_FINITE_STATE_NUM_EXECUTE, &runStateMachine);
 
 Task tImuRefresh(IMU_TASK_PERIOD, IMU_NUM_EXECUTE, &IMUloop);
+Task tImuFast(IMU_FAST_TASK_PERIOD, IMU_FAST_NUM_EXECUTE, &IMUFastLoop);
 Task tWeightScan(PRINT_WEIGHT_SCAN_TASK_PERIOD, PRINT_WEIGHT_SCAN_NUM_EXECUTE, &weight_scan);
 Task tUpdateTof(UPDATE_TOF_TASK_PERIOD, UPDATE_TOF_NUM_EXECUTE, &updateTof);
 
@@ -220,6 +223,7 @@ void task_init() {
   taskManager.addTask(trunStateMachine);
   taskManager.addTask(tPrintEncoderSerial);
   taskManager.addTask(tImuRefresh);
+  taskManager.addTask(tImuFast);
   taskManager.addTask(tOdomReading);
   taskManager.addTask(tCalcPos);
   taskManager.addTask(tCalcHome);
@@ -247,6 +251,7 @@ void task_init() {
   trunStateMachine.enable();
   // tPrintEncoderSerial.enable();
   tImuRefresh.enable();
+  tImuFast.enable();
   tOdomReading.enable();
   tCalcPos.enable();
   tCalcHome.enable();
