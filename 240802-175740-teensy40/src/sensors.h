@@ -21,6 +21,7 @@
 #include <utility/imumaths.h>
 #include <Adafruit_TCS34725.h>
 
+#define START_BUTTON 26
 
 // Read ultrasonic value
 void read_ultrasonic(void);
@@ -52,6 +53,8 @@ void TofSensorInit(void);
 //prints tof readings to serial
 void PrintTofSerial(void);
 
+void updateTof(void);
+
 int TofcentreValue(void);
 
 int TofLeftCentreValue (void);
@@ -70,11 +73,19 @@ void IMUsetup(void);
 
 void IMUloop(void);
 
+void IMUFastLoop(void);
+
+uint8_t isHit(void);
+
+void ResetHitFalg(void);
+
 void IMUprintEvent(sensors_event_t* event);
 
 float GetHeadingDeg(void);
 
 float GetHeadingRad(void);
+
+float GetAngleofAttack(void);
 
 long microsecondsToCentimeters(long microseconds);
 

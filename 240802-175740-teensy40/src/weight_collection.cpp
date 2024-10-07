@@ -11,17 +11,20 @@
 #include "sensors.h"
 
 
-#define MAX_TOF_DIST               500
+#define MAX_TOF_DIST               1200
 #define ERROR_THRESHOLD            200 
 #define CENTRE_ERROR               150
 #define DIST_TOF_ULTRA             115
-
 
 
 bool isWeightDetected = false;
 bool isWeightDetectedLeft = false;
 bool isWeightDetectedRight = false;
 bool isWeightDetectedCenter = false;
+
+// Colour Sensor Globals
+int playColour[3] = {108,73,64};
+#define COLOUR_ERROR 20
 
 
 
@@ -90,4 +93,18 @@ void collect_weight()
   // Serial.println("Collecting weight \n");
 }
 
+void setPlayColour(void)
+{
+  read_colour();
+  int* colour = getColour(); 
+  memcpy(playColour, colour, 3 * sizeof(int)); 
+}
+
+int isPlay(void)
+{
+  int* colour = getColour();
+  return((abs(colour[0]-playColour[0]) <= COLOUR_ERROR )
+          && (abs(colour[1]-playColour[1]) <= COLOUR_ERROR)
+          && (abs(colour[2]-playColour[2]) <= COLOUR_ERROR));
+}
 

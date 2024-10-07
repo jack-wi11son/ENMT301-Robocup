@@ -7,19 +7,17 @@
 
 
 #include "smartmove.h"
-#include "sensors.h"
-#include "motors.h"
-#include "Arduino.h"
+
 
 #define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to
-#define STUCK_THRESHOLD 200
+#define STUCK_THRESHOLD 300
 
 //obstacles thressholds 
-#define OBSTACLE_THRESHOLD 300 
+#define OBSTACLE_THRESHOLD 300
 #define OBSTACLE_LEFT_THRESHOLD 200
 #define OBSTACLE_RIGHT_THRESHOLD 200
 
-#define MOVED_THRESHOLD 100
+#define MOVED_THRESHOLD 10
 
 //postion globals in mm
 int32_t g_XPos = 0;
@@ -48,6 +46,11 @@ void CalcPos(void)
   g_lastHeading = heading;
 }
 
+void resetHomePos(void)
+{
+  g_XPos = g_YPos = 0;
+}
+
 int GetXPos(void)
 {
   return g_XPos;
@@ -72,11 +75,24 @@ void CheckObstacles(void)
 */
 void MoveForwardAvoid(int speed)
 {
-  if ((TofcentreValue() < 600) | (TofleftValue() < 200) | (TofrightValue() < 200)) {
-    if (TofleftValue() < STUCK_THRESHOLD && TofcentreValue() < STUCK_THRESHOLD && TofrightValue() < STUCK_THRESHOLD) {
-      MoveBackward(speed); 
+  int centre = TofcentreValue();
+  int left = TofleftValue();
+  int right = TofrightValue(); 
+  // Serial.print(centre);
+  // Serial.print("\t");
+  // // Serial.print(left);
+  // Serial.print("\t");
+  // // Serial.print(right);
+  // Serial.print("\n");
+
+
+  if ((centre < 350) | (left < 200) | (right < 200)) {
+    // Serial.println(TofcentreValue());
+    if (left < STUCK_THRESHOLD && centre < STUCK_THRESHOLD && right < STUCK_THRESHOLD) {
+      // MoveBackward(speed);
+      TurnLeftForTime(10, 1800); 
     } else
-    if (TofleftValue() < TofrightValue()) {
+    if (left < right) {
       TurnRight(speed);
     } else {
       TurnLeft(speed);
@@ -88,13 +104,26 @@ void MoveForwardAvoid(int speed)
 
 int MoveTo(int xPos, int yPos, int speed)
 {
+  Serial.print(TofleftValue());
+  Serial.print("\t");
+  Serial.println(TofrightValue());
+  
+  if (isHit()){
+    MoveBackward(10);
+    set_motor();
+    delay(400);
+
+    TurnLeftForTime(10, 900);
+    ResetHitFalg();
+  }
+
   int deltaX = (xPos - g_XPos);
   int deltaY = (yPos - g_YPos);
 
   float Distance = sqrt(deltaX * deltaX + deltaY * deltaY);
   if (Distance > MOVED_THRESHOLD) { 
 
-    float Heading = atan2(deltaY, deltaX);
+    float Heading = atan2f(deltaY, deltaX);
 
     float currentHeading = GetHeadingRad();
 
@@ -119,7 +148,11 @@ int MoveTo(int xPos, int yPos, int speed)
         } else
         {
           MoveForward(speed);
+          // set_motor();
+          // delay(500);           // Clear past the obsticle
+
           if (!g_obstacleLeft){
+            //delay(500);           // Clear past the obsticle
             f_LeftAvoid = false;
           }
         }
@@ -130,8 +163,11 @@ int MoveTo(int xPos, int yPos, int speed)
         } else
         {
           MoveForward(speed);
+          // set_motor();
+          // delay(500);           // Clear past the obsticle
           if (!g_obstacleRight)
           {
+            //delay(500);           // Clear past the obsticle
             f_RightAvoid = false;
           }
         }
@@ -142,6 +178,7 @@ int MoveTo(int xPos, int yPos, int speed)
       } else if (headingDifference > DEADBAND_ANGLE) {
         TurnRight(speed);
       } else {
+        Serial.println("No Obstacle heading striaght");
         MoveForwardAvoid(speed);
       }
     }
@@ -169,4 +206,43 @@ int MoveForwardsDistance(int distance, int speed)
       }
     }
 
+}
+
+uint8_t checkRamp(void)
+{
+  if (TofbottomLeftValue() < 100 && TofbottomRightValue() < 100){
+    MoveBackward(10);
+    set_motor();
+    delay(500);
+
+    TurnLeftForTime(10, 800);
+    return 1;
+  } else {
+    return 0;
+  }
+}
+
+uint8_t checkAngle(void)
+{
+  uint8_t weight_flag = 0;
+  if (GetAngleofAttack() > 8) {
+    MoveBackward(10);
+    set_motor();
+    delay(500);
+
+    TurnLeftForTime(8, 200);
+    updateTof();
+    weight_scan();
+    if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+      weight_flag = 1;
+    } else {
+      TurnRightForTime(8, 400);
+      updateTof();
+      weight_scan();
+      if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+        weight_flag = 1;
+      }
+    }
+  }
+  return weight_flag;
 }

@@ -35,6 +35,8 @@ SX1509 io; // Create an SX1509 object to be used throughout
 VL53L0X sensorsL0[sensorCountL0];
 VL53L1X sensorsL1[sensorCountL1];
 
+int Tofarray[6] = {0};
+
 
 
 // Check I2C device address and correct line below (by default address is 0x29 or 0x28)
@@ -61,6 +63,12 @@ int g_ultrasoundRight;
 
 //globals for IMU DATA
 float g_headingDeg;
+float g_angleOfAttack;
+float g_XAccel;
+float g_XAccelPrev;
+#define OBS_HIT_THRESHOLD 0.6 * 9.81
+uint8_t g_hitflag =0;
+// float g_YAccel;
 
 //global buffers for ultrasonic filter
 #define BUFFER_SIZE 16
@@ -148,54 +156,74 @@ void PrintTofSerial(void)
 {
   for (uint8_t i = 0; i < sensorCountL0; i++)
   {
-    Serial.print(sensorsL0[i].readRangeContinuousMillimeters());
-    if (sensorsL0[i].timeoutOccurred()) { Serial.print(" TIMEOUT"); }
+    Serial.print(Tofarray[i+4]);
     Serial.print('\t');
   }
 
   for (uint8_t i = 0; i < sensorCountL1; i++)
   {
-    Serial.print(sensorsL1[i].read());
-    if (sensorsL1[i].timeoutOccurred()) { Serial.print(" TIMEOUT"); }
+    Serial.print(Tofarray[i]);
     Serial.print('\t');
+
   }
   
   Serial.println();
 }
 
+void updateTof(void)
+{
+  for (uint8_t i = 0; i < sensorCountL0; i++)
+  {
+    Tofarray[i+4] = sensorsL0[i].readRangeContinuousMillimeters(); 
+    if (sensorsL0[i].timeoutOccurred()) { Serial.print(" L0 TIMEOUT"); }
+  }
+
+  for (uint8_t i = 0; i < sensorCountL1; i++)
+  {
+    Tofarray[i] = sensorsL1[i].read(false);
+    if (sensorsL1[i].timeoutOccurred()) { Serial.print(" L1 TIMEOUT"); }
+  }
+  // Tofarray[0] = sensorsL1[0].read();  
+  // Tofarray[1] = sensorsL1[1].read();  
+  // Tofarray[2] = sensorsL1[2].read();  
+  // Tofarray[3] = sensorsL1[3].read();  
+  // Tofarray[4] = sensorsL0[0].readRangeContinuousMillimeters();  
+  // Tofarray[5] = sensorsL0[1].readRangeContinuousMillimeters();
+}
+
 int TofcentreValue(void)
 {
-  return min(sensorsL1[1].read(), sensorsL1[3].read());
+  return min(Tofarray[1], Tofarray[0]);
 }
 
 int TofLeftCentreValue (void) 
 {
-  return sensorsL1[1].read();
+  return Tofarray[1];
 }
 
 int TofRightCentreValue (void)
 {
-  return sensorsL1[0].read();
+  return Tofarray[0];
 }
 
 int TofleftValue (void) 
 {
-  return sensorsL1[2].read();
+  return Tofarray[2];
 }
 
 int TofrightValue (void) 
 {
-  return sensorsL1[3].read();
+  return Tofarray[3];
 }
 
 int TofbottomLeftValue (void)
 {
-  return sensorsL0[1].readRangeContinuousMillimeters();
+  return Tofarray[5];
 }
 
 int TofbottomRightValue (void)
 {
-  return sensorsL0[0].readRangeContinuousMillimeters();
+  return Tofarray[4];
 }
 
 void IMUsetup (void) 
@@ -217,15 +245,16 @@ void IMUsetup (void)
 void IMUloop(void)
 {
   //could add VECTOR_ACCELEROMETER, VECTOR_MAGNETOMETER,VECTOR_GRAVITY...
-  sensors_event_t orientationData , angVelocityData , linearAccelData, magnetometerData, accelerometerData, gravityData;
+  sensors_event_t orientationData; //, angVelocityData , linearAccelData, magnetometerData, accelerometerData, gravityData;
   bno.getEvent(&orientationData, Adafruit_BNO055::VECTOR_EULER);
-  bno.getEvent(&angVelocityData, Adafruit_BNO055::VECTOR_GYROSCOPE);
-  bno.getEvent(&linearAccelData, Adafruit_BNO055::VECTOR_LINEARACCEL);
-  bno.getEvent(&magnetometerData, Adafruit_BNO055::VECTOR_MAGNETOMETER);
-  bno.getEvent(&accelerometerData, Adafruit_BNO055::VECTOR_ACCELEROMETER);
-  bno.getEvent(&gravityData, Adafruit_BNO055::VECTOR_GRAVITY);
+  // bno.getEvent(&angVelocityData, Adafruit_BNO055::VECTOR_GYROSCOPE);
+  // bno.getEvent(&linearAccelData, Adafruit_BNO055::VECTOR_LINEARACCEL);
+  // bno.getEvent(&magnetometerData, Adafruit_BNO055::VECTOR_MAGNETOMETER);
+  // bno.getEvent(&accelerometerData, Adafruit_BNO055::VECTOR_ACCELEROMETER);
+  // bno.getEvent(&gravityData, Adafruit_BNO055::VECTOR_GRAVITY);
 
   g_headingDeg = orientationData.orientation.x;
+  g_angleOfAttack = orientationData.orientation.pitch;
   // Serial.println(g_headingDeg);
 
   // IMUprintEvent(&orientationData);
@@ -255,6 +284,34 @@ void IMUloop(void)
   // Serial.println("--");
   // delay(BNO055_SAMPLERATE_DELAY_MS);
 }
+
+void IMUFastLoop(void)
+{
+  sensors_event_t linearAccelData;
+  bno.getEvent(&linearAccelData, Adafruit_BNO055::VECTOR_LINEARACCEL);
+  g_XAccel = linearAccelData.acceleration.x;
+  // g_YAccel = linearAccelData.acceleration.y;
+
+  if (abs(g_XAccel - g_XAccelPrev) > OBS_HIT_THRESHOLD) {
+    g_hitflag = 1;
+  }
+
+  //Serial.println(g_XAccel);
+
+
+}
+
+uint8_t isHit(void)
+{
+  return(g_hitflag);
+}
+
+void ResetHitFalg(void)
+{
+  g_hitflag = 0;
+}
+
+
 
 void IMUprintEvent(sensors_event_t* event) {
   double x = -1000000, y = -1000000 , z = -1000000; //dumb values, easy to spot problem
@@ -319,6 +376,12 @@ float GetHeadingDeg(void)
 float GetHeadingRad(void)
 {
   return (g_headingDeg * PI / 180);
+}
+
+float GetAngleofAttack(void)
+{
+  Serial.print(g_angleOfAttack);
+  return(g_angleOfAttack);
 }
 
 long microsecondsToMillimeters(long microseconds)
@@ -432,6 +495,8 @@ void colourSetup(void)
 void read_colour(void)
 {
   uint16_t clear, red, green, blue;
+  // Serial.println(g_angleOfAttack);
+
 
   tcs.setInterrupt(false);      // turn on LED
 
@@ -449,6 +514,12 @@ void read_colour(void)
   r *= 256; g *= 256; b *= 256;
   
   g_currentcolour[0] = r; g_currentcolour[1] = g; g_currentcolour[2] = b;
+  // Serial.print(g_currentcolour[0]);
+  // Serial.print("\t");
+  //   Serial.print(g_currentcolour[1]);
+  // Serial.print("\t");
+  //   Serial.print(g_currentcolour[2]);
+  // Serial.println("");
 }
 
 int* getColour(void)

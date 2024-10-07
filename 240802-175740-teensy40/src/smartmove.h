@@ -9,7 +9,14 @@
 #ifndef SMARTMOVE_H_
 #define SMARTMOVE_H_
 
+#include "sensors.h"
+#include "motors.h"
+#include "Arduino.h"
+#include "weight_collection.h"
+
 void CalcPos(void);
+
+void resetHomePos(void);
 
 int GetXPos(void);
 
@@ -22,5 +29,9 @@ void MoveForwardAvoid(int speed);
 int MoveTo(int xPos, int yPos, int speed);
 
 int MoveForwardsDistance(int distance, int speed);
+
+uint8_t checkRamp(void);
+
+uint8_t checkAngle(void);
 
 #endif /* SMARTMOVE_H_ */

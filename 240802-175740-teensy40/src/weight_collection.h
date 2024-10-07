@@ -36,6 +36,10 @@ bool GetWeightDetectionCenter(void);
 
 void collect_weight();
 
+void setPlayColour(void);
+
+int isPlay(void);
+
 
 
 #endif /* WEIGHT_COLLECTION_H_ */
