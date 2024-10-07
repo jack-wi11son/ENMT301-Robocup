@@ -179,12 +179,12 @@ void runStateMachine(void)
       new_time = millis();
       
       //Sequence is written in reverse order
-      if (new_time  > move_timer + 2550) {          //FOURTH  Wait 300ms
+      if (new_time  > move_timer + 2050) {          //FOURTH  Wait 300ms
         frontGateCentre();
         Serial.println("40");
         num_weights += 1;
         g_CurrentState = SEARCHING;
-      } else if (new_time  > move_timer + 1550) {   //THIRD   Wait 500ms
+      } else if (new_time  > move_timer + 1050) {   //THIRD   Wait 500ms
         MoveForward(0);
         frontGateClose();
         Serial.println("30");
@@ -290,6 +290,8 @@ void runStateMachine(void)
         MoveForward(0);
         set_motor();
         delay(200);
+
+        TurnLeftForTime(7, 100);
       }
       
 

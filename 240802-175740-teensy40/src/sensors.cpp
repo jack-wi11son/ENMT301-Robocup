@@ -66,7 +66,7 @@ float g_headingDeg;
 float g_angleOfAttack;
 float g_XAccel;
 float g_XAccelPrev;
-#define OBS_HIT_THRESHOLD 1.2 * 9.81
+#define OBS_HIT_THRESHOLD 1.0 * 9.81
 uint8_t g_hitflag =0;
 // float g_YAccel;
 
