@@ -12,6 +12,7 @@
 #include "sensors.h"
 #include "motors.h"
 #include "Arduino.h"
+#include "weight_collection.h"
 
 void CalcPos(void);
 
@@ -30,5 +31,7 @@ int MoveTo(int xPos, int yPos, int speed);
 int MoveForwardsDistance(int distance, int speed);
 
 uint8_t checkRamp(void);
+
+uint8_t checkAngle(void);
 
 #endif /* SMARTMOVE_H_ */

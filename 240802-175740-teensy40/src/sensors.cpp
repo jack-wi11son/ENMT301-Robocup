@@ -66,7 +66,7 @@ float g_headingDeg;
 float g_angleOfAttack;
 float g_XAccel;
 float g_XAccelPrev;
-#define OBS_HIT_THRESHOLD 1.0 * 9.81
+#define OBS_HIT_THRESHOLD 0.6 * 9.81
 uint8_t g_hitflag =0;
 // float g_YAccel;
 
@@ -296,7 +296,7 @@ void IMUFastLoop(void)
     g_hitflag = 1;
   }
 
-  Serial.println(g_XAccel);
+  //Serial.println(g_XAccel);
 
 
 }
@@ -380,6 +380,7 @@ float GetHeadingRad(void)
 
 float GetAngleofAttack(void)
 {
+  Serial.print(g_angleOfAttack);
   return(g_angleOfAttack);
 }
 
@@ -494,6 +495,8 @@ void colourSetup(void)
 void read_colour(void)
 {
   uint16_t clear, red, green, blue;
+  // Serial.println(g_angleOfAttack);
+
 
   tcs.setInterrupt(false);      // turn on LED
 

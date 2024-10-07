@@ -95,6 +95,7 @@
 #define IO_POWER  49
 
 
+
 // Serial deffinitions
 #define BAUD_RATE 115200 
 
@@ -185,6 +186,7 @@ void pin_init(){
 
     pinMode(IO_POWER, OUTPUT);              //Pin 49 is used to enable IO power
     digitalWrite(IO_POWER, 1);              //Enable IO power on main CPU board
+    pinMode(START_BUTTON, INPUT);
 }
 
 //**********************************************************************************
@@ -251,7 +253,7 @@ void task_init() {
   trunStateMachine.enable();
   // tPrintEncoderSerial.enable();
   tImuRefresh.enable();
-  tImuFast.enable();
+  // tImuFast.enable();
   tOdomReading.enable();
   tCalcPos.enable();
   tCalcHome.enable();

@@ -13,11 +13,11 @@
 #define STUCK_THRESHOLD 300
 
 //obstacles thressholds 
-#define OBSTACLE_THRESHOLD 300 
+#define OBSTACLE_THRESHOLD 300
 #define OBSTACLE_LEFT_THRESHOLD 200
 #define OBSTACLE_RIGHT_THRESHOLD 200
 
-#define MOVED_THRESHOLD 100
+#define MOVED_THRESHOLD 10
 
 //postion globals in mm
 int32_t g_XPos = 0;
@@ -89,7 +89,8 @@ void MoveForwardAvoid(int speed)
   if ((centre < 350) | (left < 200) | (right < 200)) {
     // Serial.println(TofcentreValue());
     if (left < STUCK_THRESHOLD && centre < STUCK_THRESHOLD && right < STUCK_THRESHOLD) {
-      MoveBackward(speed); 
+      // MoveBackward(speed);
+      TurnLeftForTime(10, 1800); 
     } else
     if (left < right) {
       TurnRight(speed);
@@ -103,6 +104,10 @@ void MoveForwardAvoid(int speed)
 
 int MoveTo(int xPos, int yPos, int speed)
 {
+  Serial.print(TofleftValue());
+  Serial.print("\t");
+  Serial.println(TofrightValue());
+  
   if (isHit()){
     MoveBackward(10);
     set_motor();
@@ -118,7 +123,7 @@ int MoveTo(int xPos, int yPos, int speed)
   float Distance = sqrt(deltaX * deltaX + deltaY * deltaY);
   if (Distance > MOVED_THRESHOLD) { 
 
-    float Heading = atan2(deltaY, deltaX);
+    float Heading = atan2f(deltaY, deltaX);
 
     float currentHeading = GetHeadingRad();
 
@@ -143,7 +148,11 @@ int MoveTo(int xPos, int yPos, int speed)
         } else
         {
           MoveForward(speed);
+          // set_motor();
+          // delay(500);           // Clear past the obsticle
+
           if (!g_obstacleLeft){
+            //delay(500);           // Clear past the obsticle
             f_LeftAvoid = false;
           }
         }
@@ -154,8 +163,11 @@ int MoveTo(int xPos, int yPos, int speed)
         } else
         {
           MoveForward(speed);
+          // set_motor();
+          // delay(500);           // Clear past the obsticle
           if (!g_obstacleRight)
           {
+            //delay(500);           // Clear past the obsticle
             f_RightAvoid = false;
           }
         }
@@ -198,7 +210,7 @@ int MoveForwardsDistance(int distance, int speed)
 
 uint8_t checkRamp(void)
 {
-  if (TofbottomLeftValue() < 100 && TofbottomRightValue() < 100 || GetAngleofAttack() > 25){
+  if (TofbottomLeftValue() < 100 && TofbottomRightValue() < 100){
     MoveBackward(10);
     set_motor();
     delay(500);
@@ -208,4 +220,29 @@ uint8_t checkRamp(void)
   } else {
     return 0;
   }
+}
+
+uint8_t checkAngle(void)
+{
+  uint8_t weight_flag = 0;
+  if (GetAngleofAttack() > 8) {
+    MoveBackward(10);
+    set_motor();
+    delay(500);
+
+    TurnLeftForTime(10, 300);
+    updateTof();
+    weight_scan();
+    if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+      weight_flag = 1;
+    } else {
+      TurnRightForTime(10, 600);
+      updateTof();
+      weight_scan();
+      if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+        weight_flag = 1;
+      }
+    }
+  }
+  return weight_flag;
 }

@@ -26,7 +26,7 @@ enum states {
   OPPONENTBASE,
 };
 
-#define RUN_TIME 1000 * 90
+#define RUN_TIME 1000 * 20
 
 enum states g_CurrentState = START;
 
@@ -43,16 +43,18 @@ unsigned long new_time;
 
 uint8_t g_playColourflag = 0;
 
+u_int StartTime;
+
 void runStateMachine(void) 
 {
-  if (millis() > RUN_TIME && num_weights > 0 && g_CurrentState == SEARCHING) {
+  if (millis() > (RUN_TIME + StartTime) && num_weights > 0 && g_CurrentState == SEARCHING) {
     g_CurrentState = RETURNHOME;
   } 
   if (num_weights == 3) {
     g_CurrentState = RETURNHOME;
     frontGateHalfClose();
   } 
-  if (isHome()){
+  if (isHome() && g_CurrentState != START){
     g_CurrentState = HOME;
   }
   if (!g_playColourflag && GetDisHome() > 1000) {
@@ -63,13 +65,15 @@ void runStateMachine(void)
     g_CurrentState = OPPONENTBASE;
   }
 
+  // Serial.println(digitalRead(START_BUTTON));
   // Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
-      Serial.println("Start State \n");
+      // Serial.println("Start State \n");
       frontGateCentre();
       BackGateClose();
-      if (1) {
+      if (digitalRead(START_BUTTON)) {
+        StartTime = millis();
         g_CurrentState = SEARCHING;
       }
       break;
@@ -86,12 +90,17 @@ void runStateMachine(void)
       }
       checkRamp();
       
-      if (get_infrared()) {
-        g_CurrentState = CHECKINDUCTIVE;
-      }
-      if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+      if (checkAngle()) {
         g_CurrentState = WEIGHTDETECTION;
-      } 
+      } else {
+      
+        if (get_infrared()) {
+          g_CurrentState = CHECKINDUCTIVE;
+        }
+        if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+          g_CurrentState = WEIGHTDETECTION;
+        } 
+      }
       frontGateCentre();
       BackGateClose();
       break;
@@ -241,6 +250,8 @@ void runStateMachine(void)
       delay(1000);
       TurnLeftForTime(10, 1800);
       BackGateOpen();
+      set_motor();
+      delay(200);
       frontGateClose();
 
       for (size_t i = 0; i < 10; i++)
@@ -265,7 +276,7 @@ void runStateMachine(void)
         set_motor();
         delay(400);
 
-        resetHomePos();
+        // resetHomePos();
 
         MoveForward(10);
         set_motor();

@@ -21,6 +21,7 @@
 #include <utility/imumaths.h>
 #include <Adafruit_TCS34725.h>
 
+#define START_BUTTON 26
 
 // Read ultrasonic value
 void read_ultrasonic(void);
