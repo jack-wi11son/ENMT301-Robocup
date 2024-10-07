@@ -26,7 +26,7 @@ enum states {
   OPPONENTBASE,
 };
 
-#define RUN_TIME 1000 * 20
+#define RUN_TIME 1000 * 90
 
 enum states g_CurrentState = START;
 
