@@ -26,7 +26,7 @@ enum states {
   OPPONENTBASE,
 };
 
-#define RUN_TIME 1000 * 20
+#define RUN_TIME 1000 * 80
 
 enum states g_CurrentState = START;
 
@@ -273,7 +273,7 @@ void runStateMachine(void)
       set_motor();
       delay(200);
       frontGateClose();
-      resetHomePos();
+      // resetHomePos();
 
       for (size_t i = 0; i < 8; i++)
       {
