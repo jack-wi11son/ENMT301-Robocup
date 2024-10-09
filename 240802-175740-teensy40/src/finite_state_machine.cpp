@@ -26,7 +26,7 @@ enum states {
   OPPONENTBASE,
 };
 
-#define RUN_TIME 1000 * 90
+#define RUN_TIME 1000 * 20
 
 enum states g_CurrentState = START;
 
@@ -234,6 +234,8 @@ void runStateMachine(void)
       } else {
         Serial.println("Going Home");
         MoveTo(0,0,10);
+        Serial.println("out");
+        checkAngle();
       }
       break;
 
@@ -245,10 +247,10 @@ void runStateMachine(void)
       // SetHeadingDeg(target_heading);
       
       // MOVE FORWARD INTO BASE AND TURN
-      MoveForward(8);
+      MoveForward(10);
       set_motor();
       delay(1000);
-      TurnLeftForTime(10, 1800);
+      TurnLeftForTime(10, 1600);
       BackGateOpen();
       set_motor();
       delay(200);

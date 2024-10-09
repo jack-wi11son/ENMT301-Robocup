@@ -26,7 +26,7 @@ void CheckObstacles(void);
 
 void MoveForwardAvoid(int speed);
 
-int MoveTo(int xPos, int yPos, int speed);
+void MoveTo(int xPos, int yPos, int speed);
 
 int MoveForwardsDistance(int distance, int speed);
 

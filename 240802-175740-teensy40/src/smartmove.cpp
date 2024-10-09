@@ -29,8 +29,16 @@ float g_lastHeading = 0;
 bool g_obstacle = false;
 bool g_obstacleRight = false;
 bool g_obstacleLeft = false;
-bool f_LeftAvoid = false;
-bool f_RightAvoid = false;
+int g_ObstacleFreeTime = 0;
+enum ObstacleAvoidance_t {
+  NO_OBSTACLE,
+  OBSTACLE,
+  LEFT_AVOID,
+  RIGHT_AVOID,
+};
+enum ObstacleAvoidance_t g_ObstacleAvoidance = NO_OBSTACLE;
+#define TURN_BACK_DELAY 1000
+
 
 // move to distance gloabls
 int movegoal;
@@ -64,6 +72,9 @@ int GetYPos(void)
 void CheckObstacles(void)
 {
   g_obstacle = (TofcentreValue() < OBSTACLE_THRESHOLD);
+  if (g_obstacle && (g_ObstacleAvoidance == NO_OBSTACLE)){
+    g_ObstacleAvoidance = OBSTACLE;
+  }
 
   g_obstacleLeft = (TofleftValue() < OBSTACLE_LEFT_THRESHOLD);
 
@@ -109,11 +120,9 @@ void MoveForwardAvoid(int speed)
   }
 }
 
-int MoveTo(int xPos, int yPos, int speed)
+void MoveTo(int xPos, int yPos, int speed)
 {
-  Serial.print(TofleftValue());
-  Serial.print("\t");
-  Serial.println(TofrightValue());
+  Serial.println(g_ObstacleAvoidance);
   
   if (isHit()){
     MoveBackward(10);
@@ -127,99 +136,101 @@ int MoveTo(int xPos, int yPos, int speed)
   int deltaX = (xPos - g_XPos);
   int deltaY = (yPos - g_YPos);
 
-  float Distance = sqrt(deltaX * deltaX + deltaY * deltaY);
-  if (Distance > MOVED_THRESHOLD) { 
+  float Distance = sqrtf(deltaX * deltaX + deltaY * deltaY);
 
-    float Heading = atan2f(deltaY, deltaX);
+  float Heading = atan2f(deltaY, deltaX);
 
-    float currentHeading = GetHeadingRad();
+  float currentHeading = GetHeadingRad();
 
-    float headingDifference = Heading - currentHeading;
-    if (headingDifference > PI) headingDifference -= 2 * PI;
-    if (headingDifference < -PI) headingDifference += 2 * PI;
+  float headingDifference = Heading - currentHeading;
+  if (headingDifference > PI) headingDifference -= 2 * PI;
+  if (headingDifference < -PI) headingDifference += 2 * PI;
 
-    CheckObstacles();
+  CheckObstacles();
 
-    if (TofcentreValue() < 50){
-      // pole protocal
-      MoveBackward(10);
-      delay(500);
+  if (TofcentreValue() < 50){
+    // pole protocal
+    MoveBackward(10);
+    delay(500);
 
-      TurnLeftForTime(10, 900);
-    }
-
-    // decides which way to turn based on most free space adn voids obstacles
-    if (g_obstacle || g_obstacleLeft || g_obstacleRight || f_LeftAvoid || f_RightAvoid) {
-      if (!f_LeftAvoid || !f_RightAvoid) {
-        if (TofleftValue() > TofrightValue()) {
-          f_RightAvoid = true;
-        } else {
-          f_LeftAvoid = true;
-        }
-      } 
-      if (f_LeftAvoid) {
-        if (g_obstacle) {
-          TurnRight(speed);
-        } else
-        {
-          MoveForward(speed);
-          // set_motor();
-          // delay(500);           // Clear past the obsticle
-
-          if (!g_obstacleLeft){
-            //delay(500);           // Clear past the obsticle
-            f_LeftAvoid = false;
-          }
-        }
-      } else if (f_RightAvoid)
-      {
-        if (g_obstacle) {
-          TurnLeft(speed);
-        } else
-        {
-          MoveForward(speed);
-          // set_motor();
-          // delay(500);           // Clear past the obsticle
-          if (!g_obstacleRight)
-          {
-            //delay(500);           // Clear past the obsticle
-            f_RightAvoid = false;
-          }
-        }
-      }
-    } else {
-      if (headingDifference < -DEADBAND_ANGLE) {
-        TurnLeft(speed);
-      } else if (headingDifference > DEADBAND_ANGLE) {
-        TurnRight(speed);
-      } else {
-        Serial.println("No Obstacle heading striaght");
-        MoveForwardAvoid(speed);
-      }
-    }
-    return 0;
-  } else
-  {
-    return 1;
+    TurnLeftForTime(10, 900);
   }
-  
+
+  switch (g_ObstacleAvoidance)
+  {
+  case NO_OBSTACLE:
+    if (headingDifference < -DEADBAND_ANGLE) {
+      TurnLeft(speed);
+    } else if (headingDifference > DEADBAND_ANGLE) {
+      TurnRight(speed);
+    } else {
+      Serial.println("No Obstacle heading striaght");
+      MoveForwardAvoid(speed);
+    }
+    break;
+
+  case OBSTACLE:
+    Serial.println("obstacle");
+    if (TofleftValue() > TofrightValue()) {
+        g_ObstacleAvoidance = RIGHT_AVOID;
+      } else {
+        g_ObstacleAvoidance = LEFT_AVOID;
+      }
+    break;
+
+  case LEFT_AVOID:
+    if (g_obstacle) {
+        TurnRight(speed);
+        Serial.println("turn right");
+      } else {
+        MoveForward(speed);
+        if (!g_obstacleLeft){
+          if (g_ObstacleFreeTime == 0){
+            g_ObstacleFreeTime = millis();
+          } else if (millis() > (g_ObstacleFreeTime + TURN_BACK_DELAY)){
+            Serial.println("free left");
+            g_ObstacleAvoidance = NO_OBSTACLE;
+            g_ObstacleFreeTime = 0;
+          }
+        }
+      }
+    break;
+
+  case RIGHT_AVOID:
+    if (g_obstacle) {
+        TurnLeft(speed);
+        Serial.println("turn left");
+      } else {
+        MoveForward(speed);
+        if (!g_obstacleRight) {
+          if (g_ObstacleFreeTime == 0){
+            g_ObstacleFreeTime = millis();
+          } else if (millis() > (g_ObstacleFreeTime + TURN_BACK_DELAY)){
+            Serial.println("free right");
+            g_ObstacleAvoidance = NO_OBSTACLE;    
+            g_ObstacleFreeTime = 0;
+          }
+        }
+      }
+    break;
+  }
 }
 
 int MoveForwardsDistance(int distance, int speed)
 {
-  if (!goalflag) {
-    movegoal = GetOdom() + distance;
-    goalflag = true;
-    return 0;
-  } else {
-    if (movegoal > GetOdom()) {
-        MoveForward(speed);
-        return 0;
-      } else {
-        goalflag = false;
-        return 1;
-      }
+if (!goalflag) {
+  movegoal = GetOdom() + distance;
+  goalflag = true;
+  return 0;
+} else {
+  if (movegoal > GetOdom()) {
+      MoveForward(speed);
+      return 0;
+    } else {
+      goalflag = false;
+      return 1;
     }
+  }
 
 }
 
@@ -240,24 +251,24 @@ uint8_t checkRamp(void)
 uint8_t checkAngle(void)
 {
   uint8_t weight_flag = 0;
-  if (GetAngleofAttack() > 8) {
+  if (GetAngleofAttack() > 6) {
     MoveBackward(10);
     set_motor();
     delay(500);
 
-    TurnLeftForTime(8, 200);
-    updateTof();
-    weight_scan();
-    if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
-      weight_flag = 1;
-    } else {
-      TurnRightForTime(8, 400);
-      updateTof();
-      weight_scan();
-      if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
-        weight_flag = 1;
-      }
-    }
+    TurnLeftForTime(8, 1800);
+    // updateTof();
+    // weight_scan();
+    // if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+    //   weight_flag = 1;
+    // } else {
+    //   TurnRightForTime(8, 400);
+    //   updateTof();
+    //   weight_scan();
+    //   if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+    //     weight_flag = 1;
+    //   }
+    // }
   }
   return weight_flag;
 }
