@@ -183,7 +183,7 @@ void MoveTo(int xPos, int yPos, int speed)
         TurnRight(speed);
         Serial.println("turn right");
       } else {
-        MoveForward(speed);
+        MoveForwardAvoid(speed);
         if (!g_obstacleLeft){
           if (g_ObstacleFreeTime == 0){
             g_ObstacleFreeTime = millis();
@@ -201,7 +201,7 @@ void MoveTo(int xPos, int yPos, int speed)
         TurnLeft(speed);
         Serial.println("turn left");
       } else {
-        MoveForward(speed);
+        MoveForwardAvoid(speed);
         if (!g_obstacleRight) {
           if (g_ObstacleFreeTime == 0){
             g_ObstacleFreeTime = millis();

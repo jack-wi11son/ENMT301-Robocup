@@ -38,6 +38,7 @@ int firstOdom;
 
 static unsigned long collection_watchdog = 0;
 static unsigned long move_timer = 0;
+static unsigned long Detectiontimer;
 
 unsigned long new_time;
 
@@ -99,12 +100,22 @@ void runStateMachine(void)
         }
         if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
           g_CurrentState = WEIGHTDETECTION;
+          Detectiontimer = millis();
         } 
       }
       frontGateCentre();
       BackGateClose();
       break;
     case WEIGHTDETECTION:
+
+      if (millis() > Detectiontimer + 7000) {
+        MoveBackward(10);
+        set_motor();
+        delay(400);
+
+        TurnLeftForTime(10, 900);
+        g_CurrentState = SEARCHING;
+      }
 
       checkRamp();
       
@@ -236,6 +247,13 @@ void runStateMachine(void)
         MoveTo(0,0,10);
         Serial.println("out");
         checkAngle();
+        if (get_infrared() && num_weights < 3) {
+          g_CurrentState = CHECKINDUCTIVE;
+        }
+        if ((GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) && num_weights < 3) {
+          g_CurrentState = WEIGHTDETECTION;
+          Detectiontimer = millis();
+        } 
       }
       break;
 
