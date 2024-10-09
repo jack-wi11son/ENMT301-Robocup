@@ -86,8 +86,15 @@ void MoveForwardAvoid(int speed)
   // Serial.print("\n");
 
 
-  if ((centre < 350) | (left < 200) | (right < 200)) {
+  if ((centre < 250) | (left < 150) | (right < 150)) {
     // Serial.println(TofcentreValue());
+    if (centre < 50){
+      // pole protocal
+      MoveBackward(10);
+      delay(500);
+
+      TurnLeftForTime(10, 900);
+    }
     if (left < STUCK_THRESHOLD && centre < STUCK_THRESHOLD && right < STUCK_THRESHOLD) {
       // MoveBackward(speed);
       TurnLeftForTime(10, 1800); 
@@ -132,6 +139,14 @@ int MoveTo(int xPos, int yPos, int speed)
     if (headingDifference < -PI) headingDifference += 2 * PI;
 
     CheckObstacles();
+
+    if (TofcentreValue() < 50){
+      // pole protocal
+      MoveBackward(10);
+      delay(500);
+
+      TurnLeftForTime(10, 900);
+    }
 
     // decides which way to turn based on most free space adn voids obstacles
     if (g_obstacle || g_obstacleLeft || g_obstacleRight || f_LeftAvoid || f_RightAvoid) {
