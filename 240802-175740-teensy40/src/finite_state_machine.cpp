@@ -255,8 +255,9 @@ void runStateMachine(void)
       set_motor();
       delay(200);
       frontGateClose();
+      resetHomePos();
 
-      for (size_t i = 0; i < 10; i++)
+      for (size_t i = 0; i < 8; i++)
       {
         MoveBackward(2);
         set_motor();
@@ -277,8 +278,6 @@ void runStateMachine(void)
         MoveBackward(10);
         set_motor();
         delay(400);
-
-        // resetHomePos();
 
         MoveForward(10);
         set_motor();
