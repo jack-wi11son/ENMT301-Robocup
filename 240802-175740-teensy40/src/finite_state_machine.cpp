@@ -48,7 +48,7 @@ uint8_t g_playColourflag = 0;
 u_int StartTime;
 
 #define RAMPANGLE 4
-#define RAMPTOFS  50
+#define RAMPTOFS  200
 
 void runStateMachine(void) 
 {
@@ -89,19 +89,6 @@ void runStateMachine(void)
 
     case SEARCHING:
       MoveForwardAvoid(10);
-      // if (isHit()){
-      //   MoveBackward(10);
-      //   set_motor();
-      //   delay(400);
-
-      //   TurnLeftForTime(10, 900);
-      //   ResetHitFalg();
-      // }
-      
-      // if (checkRamp()) {
-      // } else {
-      //   checkAngle(); 
-      // }
       if (get_infrared()) {
         g_CurrentState = CHECKINDUCTIVE;
       }
@@ -117,24 +104,10 @@ void runStateMachine(void)
     case WEIGHTDETECTION:
       if (millis() > Detectiontimer + 7000) {
         Serial.print("Weight Detect timeout");
-        MoveBackward(10);
-        set_motor();
-        delay(400);
-
-        TurnLeftForTime(10, 900);
-        g_CurrentState = SEARCHING;
+        g_CurrentState = RAMP;
         return;
         break;
       }
-
-      // if (checkRamp()) {
-      //   weight_scan();
-      //   g_CurrentState = SEARCHING;
-      // } else {
-      //   checkAngle();
-      //   weight_scan();
-      //   g_CurrentState = SEARCHING;
-      // }
 
       if (GetWeightDetectionLeft()) {
         Serial.println("left");
@@ -178,10 +151,6 @@ void runStateMachine(void)
 
 
     case WAITFORIR:
-      // if (checkRamp()){
-      // } else {
-      // checkAngle();
-      // }
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
@@ -194,6 +163,7 @@ void runStateMachine(void)
 
           TurnLeftForTime(10, 900);
           g_CurrentState = SEARCHING;
+          return;
         }
       } else {
         Serial.println("IR DETECTION");
@@ -270,112 +240,126 @@ void runStateMachine(void)
       } else {
         Serial.println("Going Home");
         MoveTo(0,0,10);
-        Serial.println("out");
-        if (checkRamp()){
-        } else {
-          checkAngle();
-        }
-        if (get_infrared() && num_weights < 3) {
-          g_CurrentState = CHECKINDUCTIVE;
-        }
-        if ((GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) && num_weights < 3) {
-          g_CurrentState = WEIGHTDETECTION;
-          Detectiontimer = millis();
-        } 
+        frontGateHalfClose();
+        // if (get_infrared() && num_weights < 3) {
+        //   g_CurrentState = CHECKINDUCTIVE;
+        // }
+        // if ((GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) && num_weights < 3) {
+        //   g_CurrentState = WEIGHTDETECTION;
+        //   Detectiontimer = millis();
+        // } 
       }
       break;
 
     case HOME:
-    // do home stuff 
-    if (num_weights != 0) {
-      // float heading = GetHeadingDeg();
-      // float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
-      // SetHeadingDeg(target_heading);
-      
-      // MOVE FORWARD INTO BASE AND TURN
-      MoveForward(10);
-      set_motor();
-      delay(1000);
-      TurnLeftForTime(10, 1600);
-      BackGateOpen();
-      set_motor();
-      delay(200);
-      frontGateClose();
-      resetHomePos();
-
-      for (size_t i = 0; i < 7; i++)
-      {
-        MoveBackward(2);
-        set_motor();
-        delay(300);
+      // do home stuff 
+      if (num_weights != 0) {
+        // float heading = GetHeadingDeg();
+        // float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
+        // SetHeadingDeg(target_heading);
         
-        MoveBackward(4);
-        set_motor();
-        delay(100);
-        
-        MoveBackward(6);
-        set_motor();
-        delay(100);
-        
-        MoveBackward(8);
-        set_motor();
-        delay(100);
-
-        MoveBackward(10);
-        set_motor();
-        delay(400);
-
+        // MOVE FORWARD INTO BASE AND TURN
         MoveForward(10);
         set_motor();
-        delay(300);
-
-        MoveForward(8);
+        delay(1000);
+        TurnLeftForTime(10, 1600);
+        BackGateOpen();
         set_motor();
-        delay(100);
-
-        MoveForward(6);
+        delay(200);
+        frontGateClose();
+        MoveForward(10);
         set_motor();
-        delay(100);
+        delay(200);
+        // resetHomePos();
 
-        MoveForward(4);
-        set_motor();
-        delay(100);
+        for (size_t i = 0; i < 10; i++)
+        {
+          MoveBackward(2);
+          set_motor();
+          delay(300);
+          
+          MoveBackward(4);
+          set_motor();
+          delay(100);
+          
+          MoveBackward(6);
+          set_motor();
+          delay(100);
+          
+          MoveBackward(8);
+          set_motor();
+          delay(100);
 
-        MoveForward(2);
-        set_motor();
-        delay(300);
+          MoveBackward(10);
+          set_motor();
+          delay(400);
 
+          MoveForward(10);
+          set_motor();
+          delay(300);
+
+          MoveForward(8);
+          set_motor();
+          delay(100);
+
+          MoveForward(6);
+          set_motor();
+          delay(100);
+
+          MoveForward(4);
+          set_motor();
+          delay(100);
+
+          MoveForward(2);
+          set_motor();
+          delay(300);
+
+          MoveForward(0);
+          set_motor();
+          delay(100);
+          if (i%2 == 0) {
+            TurnLeftForTime(7, 200);
+          } else {
+            TurnRightForTime(7, 200);
+          }
+        }
+        
+
+        num_weights = 0;
+        g_CurrentState = SEARCHING;
         MoveForward(0);
-        set_motor();
-        delay(100);
-
-        TurnLeftForTime(7, 100);
+      } else {
+        g_CurrentState = SEARCHING;
+        MoveForwardAvoid(10);
       }
-      
-
-      num_weights = 0;
-      g_CurrentState = SEARCHING;
-      MoveForward(0);
-    } else {
-      g_CurrentState = SEARCHING;
-      MoveForwardAvoid(10);
-    }
     break;
 
     case OPPONENTBASE:
+      // back up 
       MoveBackward(10);
       set_motor();
-      delay(400);
-      TurnLeftForTime(10, 2000);
+      delay(500);
+      // turn into free space
+      if (TofleftValue() > TofrightValue()){
+        TurnLeftForTime(10, 1000);
+      } else {
+        TurnRightForTime(10, 1000);
+      }
       g_CurrentState = SEARCHING;
     break;
 
     case RAMP:
-    MoveBackward(10);
-    set_motor();
-    delay(1000);
-    TurnLeftForTime(10, 1800);
-    g_CurrentState = SEARCHING;
+      // back up 
+      MoveBackward(10);
+      set_motor();
+      delay(500);
+      // turn into free space
+      if (TofleftValue() > TofrightValue()){
+        TurnLeftForTime(10, 1000);
+      } else {
+        TurnRightForTime(10, 1000);
+      }
+      g_CurrentState = SEARCHING;
     break;
 
 
