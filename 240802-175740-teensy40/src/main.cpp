@@ -46,7 +46,7 @@
 #define VICTORY_DANCE_TASK_PERIOD           40
 
 #define PRINT_TOF_SERIAL_TASK_PERIOD        100
-#define RUN_FINITE_STATE_TASK_PERIOD        50
+#define RUN_FINITE_STATE_TASK_PERIOD        80
 #define PRINT_ENCODER_SERIAL_TASK_PERIOD    40
 #define IMU_TASK_PERIOD                     40 
 #define IMU_FAST_TASK_PERIOD                10
@@ -54,7 +54,7 @@
 #define HOME_VECTOR_TASK_PERIOD             100
 #define ODOMETRY_TASK_PERIOD                40
 #define PRINT_ULTRASOUND_TASK_PERIOD        100
-#define PRINT_WEIGHT_SCAN_TASK_PERIOD       100
+#define PRINT_WEIGHT_SCAN_TASK_PERIOD       50
 #define UPDATE_TOF_TASK_PERIOD              50
 
 

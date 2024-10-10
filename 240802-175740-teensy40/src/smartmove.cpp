@@ -14,9 +14,9 @@
 #define STUCK_THRESHOLD 200
 
 //obstacles thressholds 
-#define OBSTACLE_THRESHOLD 300
-#define OBSTACLE_LEFT_THRESHOLD 200
-#define OBSTACLE_RIGHT_THRESHOLD 200
+#define OBSTACLE_THRESHOLD 250
+#define OBSTACLE_LEFT_THRESHOLD 150 
+#define OBSTACLE_RIGHT_THRESHOLD 150
 
 #define MOVED_THRESHOLD 10
 
@@ -233,7 +233,6 @@ if (!goalflag) {
       return 1;
     }
   }
-
 }
 
 uint8_t checkRamp(void)

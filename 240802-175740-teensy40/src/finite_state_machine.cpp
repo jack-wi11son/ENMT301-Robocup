@@ -24,6 +24,7 @@ enum states {
   DUMMYREJECTION,
   RETURNHOME,
   OPPONENTBASE,
+  RAMP,
 };
 
 #define RUN_TIME 1000 * 80
@@ -46,6 +47,9 @@ uint8_t g_playColourflag = 0;
 
 u_int StartTime;
 
+#define RAMPANGLE 4
+#define RAMPTOFS  50
+
 void runStateMachine(void) 
 {
   if (millis() > (RUN_TIME + StartTime) && num_weights > 0 && g_CurrentState == SEARCHING) {
@@ -66,6 +70,10 @@ void runStateMachine(void)
     g_CurrentState = OPPONENTBASE;
   }
 
+  if ((GetAngleofAttack() > RAMPANGLE || ((TofbottomLeftValue() < RAMPTOFS) && (TofbottomRightValue() < RAMPTOFS))) && g_CurrentState != START){
+    g_CurrentState = RAMP;
+  }
+
   // Serial.println(digitalRead(START_BUTTON));
   Serial.println(g_CurrentState);
   switch (g_CurrentState) {
@@ -81,19 +89,19 @@ void runStateMachine(void)
 
     case SEARCHING:
       MoveForwardAvoid(10);
-      if (isHit()){
-        MoveBackward(10);
-        set_motor();
-        delay(400);
+      // if (isHit()){
+      //   MoveBackward(10);
+      //   set_motor();
+      //   delay(400);
 
-        TurnLeftForTime(10, 900);
-        ResetHitFalg();
-      }
+      //   TurnLeftForTime(10, 900);
+      //   ResetHitFalg();
+      // }
       
-      if (checkRamp()) {
-      } else {
-        checkAngle(); 
-      }
+      // if (checkRamp()) {
+      // } else {
+      //   checkAngle(); 
+      // }
       if (get_infrared()) {
         g_CurrentState = CHECKINDUCTIVE;
       }
@@ -119,11 +127,15 @@ void runStateMachine(void)
         break;
       }
 
-      if (checkRamp()) {
-      } else {
-        checkAngle();
-      }
-      weight_scan();
+      // if (checkRamp()) {
+      //   weight_scan();
+      //   g_CurrentState = SEARCHING;
+      // } else {
+      //   checkAngle();
+      //   weight_scan();
+      //   g_CurrentState = SEARCHING;
+      // }
+
       if (GetWeightDetectionLeft()) {
         Serial.println("left");
         if (TofbottomLeftValue() < 200){
@@ -166,10 +178,10 @@ void runStateMachine(void)
 
 
     case WAITFORIR:
-      if (checkRamp()){
-      } else {
-      checkAngle();
-      }
+      // if (checkRamp()){
+      // } else {
+      // checkAngle();
+      // }
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
@@ -289,7 +301,7 @@ void runStateMachine(void)
       set_motor();
       delay(200);
       frontGateClose();
-      // resetHomePos();
+      resetHomePos();
 
       for (size_t i = 0; i < 7; i++)
       {
@@ -356,7 +368,16 @@ void runStateMachine(void)
       delay(400);
       TurnLeftForTime(10, 2000);
       g_CurrentState = SEARCHING;
-
     break;
+
+    case RAMP:
+    MoveBackward(10);
+    set_motor();
+    delay(1000);
+    TurnLeftForTime(10, 1800);
+    g_CurrentState = SEARCHING;
+    break;
+
+
   }
 }
