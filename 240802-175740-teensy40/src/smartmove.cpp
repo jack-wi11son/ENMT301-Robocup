@@ -7,10 +7,11 @@
 
 
 #include "smartmove.h"
+#include "return_to_base.h"
 
 
 #define DEADBAND_ANGLE 15 * 3.141592654  / 180 //+=angle in rads that it wont respond to
-#define STUCK_THRESHOLD 300
+#define STUCK_THRESHOLD 200
 
 //obstacles thressholds 
 #define OBSTACLE_THRESHOLD 300
@@ -37,7 +38,7 @@ enum ObstacleAvoidance_t {
   RIGHT_AVOID,
 };
 enum ObstacleAvoidance_t g_ObstacleAvoidance = NO_OBSTACLE;
-#define TURN_BACK_DELAY 1000
+#define TURN_BACK_DELAY 500
 
 
 // move to distance gloabls
@@ -72,13 +73,14 @@ int GetYPos(void)
 void CheckObstacles(void)
 {
   g_obstacle = (TofcentreValue() < OBSTACLE_THRESHOLD);
-  if (g_obstacle && (g_ObstacleAvoidance == NO_OBSTACLE)){
-    g_ObstacleAvoidance = OBSTACLE;
-  }
-
+  
   g_obstacleLeft = (TofleftValue() < OBSTACLE_LEFT_THRESHOLD);
 
   g_obstacleRight = (TofrightValue() < OBSTACLE_RIGHT_THRESHOLD);
+
+  if ((g_obstacle || g_obstacleLeft || g_obstacleRight) && (g_ObstacleAvoidance == NO_OBSTACLE)){
+    g_ObstacleAvoidance = OBSTACLE;
+  }
 }
 
 /*
@@ -100,17 +102,17 @@ void MoveForwardAvoid(int speed)
   if ((centre < 250) | (left < 150) | (right < 150)) {
     // Serial.println(TofcentreValue());
     if (centre < 50){
+      Serial.println("POLE");
       // pole protocal
       MoveBackward(10);
       delay(500);
 
       TurnLeftForTime(10, 900);
-    }
-    if (left < STUCK_THRESHOLD && centre < STUCK_THRESHOLD && right < STUCK_THRESHOLD) {
+    } else if (left < STUCK_THRESHOLD && centre < STUCK_THRESHOLD && right < STUCK_THRESHOLD) {
       // MoveBackward(speed);
       TurnLeftForTime(10, 1800); 
-    } else
-    if (left < right) {
+      Serial.println("STUCK");
+    } else if (left < right) {
       TurnRight(speed);
     } else {
       TurnLeft(speed);
@@ -136,7 +138,7 @@ void MoveTo(int xPos, int yPos, int speed)
   int deltaX = (xPos - g_XPos);
   int deltaY = (yPos - g_YPos);
 
-  float Distance = sqrtf(deltaX * deltaX + deltaY * deltaY);
+  // float Distance = sqrtf(deltaX * deltaX + deltaY * deltaY);
 
   float Heading = atan2f(deltaY, deltaX);
 
@@ -240,8 +242,15 @@ uint8_t checkRamp(void)
     MoveBackward(10);
     set_motor();
     delay(500);
-
-    TurnLeftForTime(10, 800);
+    updateTof();
+    if (TofleftValue() > TofrightValue()){
+      TurnLeftForTime(10, 1200);
+    } else {
+      TurnRightForTime(10, 1200);
+    }
+    IMUloop();
+    updateTof();
+    Serial.println("RAMP");
     return 1;
   } else {
     return 0;
@@ -251,12 +260,19 @@ uint8_t checkRamp(void)
 uint8_t checkAngle(void)
 {
   uint8_t weight_flag = 0;
-  if (GetAngleofAttack() > 6) {
+  if (GetAngleofAttack() > 4 && GetDisHome() > 500 ) {
+    Serial.println("ANGLE");
     MoveBackward(10);
     set_motor();
     delay(500);
-
-    TurnLeftForTime(8, 1800);
+    updateTof();
+    if (TofleftValue() > TofrightValue()){
+      TurnLeftForTime(10, 1200);
+    } else {
+      TurnRightForTime(10, 1200);
+    }
+    IMUloop();
+    updateTof();
     // updateTof();
     // weight_scan();
     // if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {

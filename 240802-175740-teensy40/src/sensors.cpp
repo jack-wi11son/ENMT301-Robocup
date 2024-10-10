@@ -255,6 +255,7 @@ void IMUloop(void)
 
   g_headingDeg = orientationData.orientation.x;
   g_angleOfAttack = orientationData.orientation.pitch;
+  // Serial.println(g_angleOfAttack);
   // Serial.println(g_headingDeg);
 
   // IMUprintEvent(&orientationData);
@@ -380,7 +381,6 @@ float GetHeadingRad(void)
 
 float GetAngleofAttack(void)
 {
-  Serial.print(g_angleOfAttack);
   return(g_angleOfAttack);
 }
 

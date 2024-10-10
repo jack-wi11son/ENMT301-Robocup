@@ -67,7 +67,7 @@ void runStateMachine(void)
   }
 
   // Serial.println(digitalRead(START_BUTTON));
-  // Serial.println(g_CurrentState);
+  Serial.println(g_CurrentState);
   switch (g_CurrentState) {
     case START:
       // Serial.println("Start State \n");
@@ -89,36 +89,41 @@ void runStateMachine(void)
         TurnLeftForTime(10, 900);
         ResetHitFalg();
       }
-      checkRamp();
       
-      if (checkAngle()) {
-        g_CurrentState = WEIGHTDETECTION;
+      if (checkRamp()) {
       } else {
-      
-        if (get_infrared()) {
-          g_CurrentState = CHECKINDUCTIVE;
-        }
-        if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
-          g_CurrentState = WEIGHTDETECTION;
-          Detectiontimer = millis();
-        } 
+        checkAngle(); 
       }
+      if (get_infrared()) {
+        g_CurrentState = CHECKINDUCTIVE;
+      }
+      if (GetWeightDetectionLeft() || GetWeightDetectionRight() || GetWeightDetectionCenter()) {
+        g_CurrentState = WEIGHTDETECTION;
+        Detectiontimer = millis();
+      } 
       frontGateCentre();
       BackGateClose();
       break;
-    case WEIGHTDETECTION:
 
+
+    case WEIGHTDETECTION:
       if (millis() > Detectiontimer + 7000) {
+        Serial.print("Weight Detect timeout");
         MoveBackward(10);
         set_motor();
         delay(400);
 
         TurnLeftForTime(10, 900);
         g_CurrentState = SEARCHING;
+        return;
+        break;
       }
 
-      checkRamp();
-      
+      if (checkRamp()) {
+      } else {
+        checkAngle();
+      }
+      weight_scan();
       if (GetWeightDetectionLeft()) {
         Serial.println("left");
         if (TofbottomLeftValue() < 200){
@@ -158,16 +163,24 @@ void runStateMachine(void)
         g_CurrentState = SEARCHING;
       }
       break;
-    case WAITFORIR:
 
+
+    case WAITFORIR:
       if (checkRamp()){
-        g_CurrentState = SEARCHING;
+      } else {
+      checkAngle();
       }
       
       if (!get_infrared()) {
         //unsigned long funcTimer = millis();
         MoveForwardAvoid(7);
         if (millis() > collection_watchdog) {
+          Serial.print("Wait IR timeout");
+          MoveBackward(10);
+          set_motor();
+          delay(400);
+
+          TurnLeftForTime(10, 900);
           g_CurrentState = SEARCHING;
         }
       } else {
@@ -246,7 +259,10 @@ void runStateMachine(void)
         Serial.println("Going Home");
         MoveTo(0,0,10);
         Serial.println("out");
-        checkAngle();
+        if (checkRamp()){
+        } else {
+          checkAngle();
+        }
         if (get_infrared() && num_weights < 3) {
           g_CurrentState = CHECKINDUCTIVE;
         }
@@ -275,23 +291,23 @@ void runStateMachine(void)
       frontGateClose();
       // resetHomePos();
 
-      for (size_t i = 0; i < 8; i++)
+      for (size_t i = 0; i < 7; i++)
       {
         MoveBackward(2);
         set_motor();
-        delay(400);
+        delay(300);
         
         MoveBackward(4);
         set_motor();
-        delay(200);
+        delay(100);
         
         MoveBackward(6);
         set_motor();
-        delay(200);
+        delay(100);
         
         MoveBackward(8);
         set_motor();
-        delay(200);
+        delay(100);
 
         MoveBackward(10);
         set_motor();
@@ -299,27 +315,27 @@ void runStateMachine(void)
 
         MoveForward(10);
         set_motor();
-        delay(400);
+        delay(300);
 
         MoveForward(8);
         set_motor();
-        delay(200);
+        delay(100);
 
         MoveForward(6);
         set_motor();
-        delay(200);
+        delay(100);
 
         MoveForward(4);
         set_motor();
-        delay(200);
+        delay(100);
 
         MoveForward(2);
         set_motor();
-        delay(400);
+        delay(300);
 
         MoveForward(0);
         set_motor();
-        delay(200);
+        delay(100);
 
         TurnLeftForTime(7, 100);
       }
