@@ -47,12 +47,12 @@ uint8_t g_playColourflag = 0;
 
 u_int StartTime;
 
-#define RAMPANGLE 4
+#define RAMPANGLE 6
 #define RAMPTOFS  200
 
 void runStateMachine(void) 
 {
-  if (millis() > (RUN_TIME + StartTime) && num_weights > 0 && g_CurrentState == SEARCHING) {
+  if (millis() > (RUN_TIME + StartTime) && num_weights > 1 && g_CurrentState == SEARCHING) {
     g_CurrentState = RETURNHOME;
   } 
   if (num_weights == 3) {
@@ -70,7 +70,7 @@ void runStateMachine(void)
     g_CurrentState = OPPONENTBASE;
   }
 
-  if ((GetAngleofAttack() > RAMPANGLE || ((TofbottomLeftValue() < RAMPTOFS) && (TofbottomRightValue() < RAMPTOFS))) && g_CurrentState != START){
+  if (((GetAngleofAttack() > RAMPANGLE || ((TofbottomLeftValue() < RAMPTOFS) && (TofbottomRightValue() < RAMPTOFS))) && g_CurrentState != START) && GetDisHome() > 500){
     g_CurrentState = RAMP;
   }
 
@@ -253,7 +253,7 @@ void runStateMachine(void)
 
     case HOME:
       // do home stuff 
-      if (num_weights != 0) {
+      if (num_weights != 0 && millis() > (RUN_TIME + StartTime)) {
         // float heading = GetHeadingDeg();
         // float target_heading = fmod(heading + 180, 360.0);  // Normalize to [0, 360)
         // SetHeadingDeg(target_heading);
@@ -267,9 +267,9 @@ void runStateMachine(void)
         set_motor();
         delay(200);
         frontGateClose();
-        MoveForward(10);
-        set_motor();
-        delay(200);
+        // MoveForward(10);
+        // set_motor();
+        // delay(200);
         // resetHomePos();
 
         for (size_t i = 0; i < 10; i++)
@@ -317,11 +317,12 @@ void runStateMachine(void)
           MoveForward(0);
           set_motor();
           delay(100);
-          if (i%2 == 0) {
-            TurnLeftForTime(7, 200);
-          } else {
-            TurnRightForTime(7, 200);
-          }
+          // if (i%2 == 0) {
+          //   TurnLeftForTime(7, 200);
+          // } else {
+          //   TurnRightForTime(7, 200);
+          // }
+          TurnLeftForTime(7, 100);
         }
         
 
