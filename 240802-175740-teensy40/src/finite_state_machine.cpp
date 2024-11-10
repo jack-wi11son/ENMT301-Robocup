@@ -1,9 +1,14 @@
 /************************************
  *        finite_state_machine.cpp       *
+ * 
+ * Finite state Machine for the Robot 
+ * 
+ * AUTHORS
+ *         MARK DAY
+ *         KIERAN JAMES
+ *         JACK WILSON
  *************************************/
 
- /* This is for functions and tasks for
-  *  state logic */
 
 #include "finite_state_machine.h"
 #include "weight_collection.h"
