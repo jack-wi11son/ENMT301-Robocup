@@ -1,72 +1,161 @@
-//************************************
-//         motors.h    
-//************************************
+/************************************
+ *            motors.h              *
+ * 
+ * Motor outputs functions header
+ * 
+ * Arthors 
+ *        Mark   Day
+ *        Jack   Wilson
+ *        Kieran James
+ *************************************/
 
 #ifndef MOTORS_H_
 #define MOTORS_H_
 
-#include "stdint.h"
-#include <Servo.h>
+#include <stdint.h>
 
-// SET THIS TO REAL VALUES
-#define LEFT_MOTOR_ADDRESS 0      //Pin corresponding to the left dc motor
-#define RIGHT_MOTOR_ADDRESS 1     //Pin corresponding to the right dc motor
-#define LEFT_COMBINE_MOTOR_ADDRESS 28   //Pin corresponding to the left combine dc motor
-#define RIGHT_COMBINE_MOTOR_ADDRESS 29
-#define MIN_SPEED_CAP 1050           //Set the minimum speed value that can be written to the motors
-#define MAX_SPEED_CAP 1950           //Set the maximum speed value that can be written to the motors
-
-
+/**********************************************************************************
+* Init All Motors
+*
+* Needs to be done before trying to write to motors  
+**********************************************************************************/
 void motor_init(void);
 
+
+/**********************************************************************************
+* Sets speed limits for motors 
+*
+* Check defines for limits 
+**********************************************************************************/
 uint16_t check_speed_limits(uint16_t speed);
 
+
+/**********************************************************************************
+* Set Motor
+*
+* Sets the Motor speed based on globals
+* Is called by the schedular
+**********************************************************************************/
 void set_motor(void);
 
+
+/**********************************************************************************
+* Move Forwards
+*
+* Moves to robot continuously forwards
+* 0 -> 10 
+**********************************************************************************/
 void MoveForward(uint8_t speed);
 
+
+/**********************************************************************************
+* Move Backwards
+*
+* Moves to robot continuously backwards
+* 0 -> 10 
+**********************************************************************************/
 void MoveBackward(uint8_t speed);
 
+
+/**********************************************************************************
+* Turn Left
+*
+* Turns robot continuously left
+* 0 -> 10 
+**********************************************************************************/
 void TurnLeft(uint8_t speed);
 
+
+/**********************************************************************************
+* Turn right
+*
+* Turns robot continuously right
+* 0 -> 10 
+**********************************************************************************/
 void TurnRight(uint8_t speed);
 
+
+/**********************************************************************************
+* Turn Left
+*
+* Turns robot left for a given time
+* 0 -> 10 
+* Duration in ms
+**********************************************************************************/
 void TurnLeftForTime(uint8_t speed, unsigned long duration);
 
+
+/**********************************************************************************
+* Turn right
+*
+* Turns robot right for a given time
+* 0 -> 10 
+* Duration in ms
+**********************************************************************************/
 void TurnRightForTime(uint8_t speed, unsigned long duration);
 
-void SetHeadingDeg(float target_heading);
 
-void RunCombineMotors(uint8_t speed);
-
+/**********************************************************************************
+* ENCODER SETUP
+*
+* Do before state machine 
+**********************************************************************************/
 void encoderSetUp(void);
 
+
+/**********************************************************************************
+* Prints raw Encoder values
+*
+* "Index: {ENCODER1} : {ENCODER2}"
+**********************************************************************************/
 void printEncoderSerial(void);
+
 
 void doEncoder1A(void);
 
+
 void doEncoder2A(void);
 
+
+/**********************************************************************************
+* Updates Odometry 
+*
+* Saves value to global in mm 
+**********************************************************************************/
 void OdomReading(void);
 
+
+/**********************************************************************************
+* Returns current Odometry in mm
+**********************************************************************************/
 float GetOdom(void);
+
 
 int getFrontGatePOS(void);
 
+
 void frontGateCentre(void);
+
 
 void frontGateOpen(void);
 
+
 void frontGateClose(void);
+
 
 void frontGateHalfOpen(void);
 
+
 void frontGateHalfClose(void);
+
 
 int getBackGatePOS(void);
 
+
 void BackGateOpen(void);
 
+
 void BackGateClose(void);
+
 
 #endif /* MOTORS_H_ */
